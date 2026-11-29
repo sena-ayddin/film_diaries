@@ -1,9 +1,167 @@
 /* ==========================================================
    admin_user.css
-   Sayfa      : User Management (kullanıcı yönetimi)
-   View       : Views/AdminUser/Index, Edit, Delete .cshtml
-   Controller : AdminUserController
-   Sorumlu    : Sena A.
-   Yükleme    : @section Styles { <link href="~/Content/css/admin_user.css" rel="stylesheet" /> }
-   Not        : common.css ve admin_layout.css AdminLayout'ta yüklenir; buraya sadece bu sayfaya özel stiller yazılır. user_layout.css admin sayfalarında YÜKLENMEZ.
+   Sayfa      : User Management
+   View       : Views/AdminUser/Index.cshtml, _UserRows.cshtml, _EditUser.cshtml
+   Not        : Ortak bilesenler admin_layout.css'te.
    ========================================================== */
+
+.user-search {
+    margin-bottom: 16px;
+}
+
+    .user-search .admin-input {
+        width: 100%;
+        max-width: 420px;
+        height: 34px;
+    }
+
+.user-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.user-list-card {
+    height: 680px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 20px;
+}
+
+.table-scroll {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+
+    .user-table thead th {
+        position: sticky;
+        top: 0;
+        background: var(--card);
+        text-align: left;
+        font-weight: 400;
+        padding: 6px 8px 8px;
+        border-bottom: 1px solid var(--line);
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .user-table td {
+        padding: 11px 8px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .user-table tbody tr[data-id] {
+        cursor: pointer;
+    }
+
+        .user-table tbody tr[data-id]:hover,
+        .user-table tbody tr[data-id]:focus-visible,
+        .user-table tbody tr.selected {
+            background: rgba(129, 33, 84, 0.35);
+            outline: none;
+        }
+
+    .user-table tr.empty td {
+        color: var(--muted);
+        text-align: center;
+        padding: 28px 8px;
+    }
+
+.sort {
+    font-size: 9px;
+    margin-left: 4px;
+    opacity: 0.7;
+}
+
+.user-side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.field-row {
+    display: flex;
+    align-items: center;
+    background: var(--plum-dark);
+    border-radius: 12px;
+    padding: 0 12px;
+    margin-bottom: 6px;
+    min-height: 26px;
+}
+
+    .field-row label {
+        font-size: 11px;
+        white-space: nowrap;
+        margin-right: 8px;
+    }
+
+.field-input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    color: var(--cream);
+    font-family: "Lexend", sans-serif;
+    font-size: 11px;
+    padding: 5px 0;
+    outline: none;
+}
+
+    .field-input[readonly] {
+        opacity: 0.8;
+        cursor: default;
+    }
+
+select.field-input option {
+    background: var(--card);
+    color: var(--cream);
+}
+
+.rental-label {
+    font-size: 11px;
+    margin: 10px 0 6px;
+}
+
+.rental-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+    .rental-grid img {
+        width: 100%;
+        aspect-ratio: 2 / 3;
+        object-fit: cover;
+        border-radius: 12px;
+    }
+
+.panel-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.panel-hint {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+@media (max-width: 1000px) {
+    .user-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .user-list-card {
+        height: 420px;
+    }
+}

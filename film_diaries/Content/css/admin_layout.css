@@ -1,9 +1,134 @@
 /* ==========================================================
    admin_layout.css
-   Sayfa      : AdminLayout (tüm admin sayfalarında ortak: sidebar, üst bar, tablo, form, buton stilleri)
+   Sayfa      : AdminLayout (tum admin sayfalarinda ortak)
    View       : Views/Shared/AdminLayout.cshtml
-   Controller : Tüm Admin... controller'ları
-   Sorumlu    : Buket (tasarım) + Sena A.
-   Yükleme    : AdminLayout.cshtml <head> içinde, common.css'in altına: <link href="~/Content/css/admin_layout.css" rel="stylesheet" />
-   Not        : Ortak admin stilleri (sidebar, tablolar, formlar, butonlar, validasyon hata mesajları) buraya yazılır; sayfa dosyalarında tekrar etme.
+   Not        : Admin sayfalari da kullanici nav'ini (user_layout.css) kullanir.
+                Renkler Task 1 paletinden alindi. Ortak admin bilesenleri
+                (kart, input, buton, uyari, validasyon) burada; sayfaya ozel
+                stiller admin_dashboard.css / admin_user.css icinde.
    ========================================================== */
+
+:root {
+    --bg: #1A1A1A;
+    --card: #252B24;
+    --green: #558121;
+    --green-dark: #466c1b;
+    --plum: #812154;
+    --plum-hover: #9a2a66;
+    --plum-dark: #4a1a38;
+    --pink: #FF3B8D;
+    --cream: #F5F0E8;
+    --muted: #889388;
+    --line: rgba(245, 240, 232, 0.18);
+}
+
+/* admin profil popup'i kullanici popup'indan daha genis (8 menu maddesi) */
+.profile-popup {
+    width: 290px;
+}
+
+.admin-main {
+    min-height: calc(100vh - 180px);
+    padding: 40px 48px 64px;
+}
+
+.admin-title {
+    font-family: "Michroma", sans-serif;
+    font-weight: 700;
+    font-size: 35px;
+    margin-bottom: 28px;
+}
+
+.admin-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px 24px;
+}
+
+.admin-card-title {
+    font-size: 16px;
+    font-weight: 400;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.admin-input {
+    background: var(--plum-dark);
+    color: var(--cream);
+    border: 0;
+    border-radius: 14px;
+    padding: 6px 16px;
+    font-family: "Lexend", sans-serif;
+    font-size: 12px;
+    outline: none;
+}
+
+    .admin-input::placeholder {
+        color: var(--cream);
+        opacity: 0.8;
+    }
+
+    .admin-input:focus-visible,
+    .admin-btn:focus-visible,
+    .field-input:focus-visible {
+        outline: 2px solid var(--cream);
+        outline-offset: 2px;
+    }
+
+.admin-btn {
+    background: var(--plum);
+    color: var(--cream);
+    border: 0;
+    border-radius: 14px;
+    padding: 6px 16px;
+    font-family: "Lexend", sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+    .admin-btn:hover {
+        background: var(--plum-hover);
+    }
+
+.admin-alert {
+    border-radius: 14px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+}
+
+    .admin-alert.success {
+        background: var(--green);
+    }
+
+    .admin-alert.error {
+        background: var(--plum);
+    }
+
+/* validasyon (jquery.validate + MVC) */
+.field-error,
+.field-validation-error {
+    display: block;
+    color: #ff9ec6;
+    font-size: 11px;
+    margin: -2px 0 8px 12px;
+}
+
+.field-validation-valid {
+    display: none;
+}
+
+.input-validation-error {
+    color: #ff9ec6;
+}
+
+@media (max-width: 900px) {
+    .admin-main {
+        padding: 24px 16px 48px;
+    }
+
+    .admin-title {
+        font-size: 28px;
+    }
+}

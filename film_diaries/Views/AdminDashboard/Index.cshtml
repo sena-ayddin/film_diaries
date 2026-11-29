@@ -1,0 +1,70 @@
+@model film_diaries.ViewModels.AdminDashboardViewModel
+@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/Content/css/admin_dashboard.css" />
+}
+
+<h1 class="admin-title"> Welcome @Model.AdminName</h1>
+
+<section class="stat-grid">
+    <div class="admin-card stat-card">
+        <h2 class="admin-card-title">Total Subscriber</h2>
+        <p class="stat-value">@Model.ActiveSubscribers / @Model.TotalUsers</p>
+        <p class="stat-caption">Active subscribers / total registered users</p>
+    </div>
+    <div class="admin-card stat-card">
+        <h2 class="admin-card-title">Total Rental income</h2>
+        <p class="stat-value">@Model.RentalIncome.ToString("N2")</p>
+        <p class="stat-caption">Sum of all rental prices</p>
+    </div>
+    <div class="admin-card stat-card">
+        <h2 class="admin-card-title">Total Subscription Income</h2>
+        <p class="stat-value">@Model.SubscriptionIncome.ToString("N2")</p>
+        <p class="stat-caption">Monthly fees of active subscribers</p>
+    </div>
+    <div class="admin-card stat-card">
+        <h2 class="admin-card-title">Total Users</h2>
+        <p class="stat-value">@Model.TotalUsers</p>
+        <p class="stat-caption">Total registered users</p>
+    </div>
+</section>
+
+<section class="dash-grid">
+    <div class="admin-card">
+        <table class="genre-table">
+            <thead>
+                <tr>
+                    <th>Genre Types</th>
+                    <th class="num">Rental rate</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var g in Model.Genres)
+                {
+                    <tr>
+                        <td>@g.Name</td>
+                        <td class="num">@g.Rate.ToString("0.0")%</td>
+                    </tr>
+                }
+                @if (!Model.Genres.Any())
+                {
+                    <tr><td colspan="2" class="empty">No genres yet. Add genres to see rental rates.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-card">
+        <h2 class="admin-card-title">Rental per genre</h2>
+        <div class="donut" style="background:@Model.DonutGradient" role="img" aria-label="Rental per genre"></div>
+        <div class="chip-list">
+            @foreach (var g in Model.Genres)
+            {
+                <span class="chip"><i class="chip-dot" style="background:@g.Color"></i>@g.Name <b>@g.Count</b></span>
+            }
+        </div>
+    </div>
+</section>

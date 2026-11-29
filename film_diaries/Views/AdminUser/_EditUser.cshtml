@@ -1,0 +1,69 @@
+@model film_diaries.ViewModels.EditUserViewModel
+@using (Html.BeginForm("Edit", "AdminUser", FormMethod.Post, new { id = "editUserForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.UserId)
+
+    <div class="field-row">
+        <label>User Id:</label>
+        <input class="field-input" value="@Model.UserId" readonly tabindex="-1" />
+    </div>
+
+    <div class="field-row">
+        @Html.LabelFor(m => m.UserName, "User Name:")
+        @Html.TextBoxFor(m => m.UserName, new { @class = "field-input", maxlength = 50 })
+    </div>
+    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "field-error" })
+
+    <div class="field-row">
+        @Html.LabelFor(m => m.UserEmail, "User Email:")
+        @Html.TextBoxFor(m => m.UserEmail, new { @class = "field-input", type = "email", maxlength = 100 })
+    </div>
+    @Html.ValidationMessageFor(m => m.UserEmail, "", new { @class = "field-error" })
+
+    <div class="field-row">
+        <label>Subscription:</label>
+        <input class="field-input" value="@Model.SubscriptionPlan" readonly tabindex="-1" />
+    </div>
+    <div class="field-row">
+        <label>Subscription Start:</label>
+        <input class="field-input" value="@(Model.SubscriptionStart.HasValue ? Model.SubscriptionStart.Value.ToString("dd.MM.yyyy") : "-")" readonly tabindex="-1" />
+    </div>
+    <div class="field-row">
+        <label>Subscription End:</label>
+        <input class="field-input" value="@(Model.SubscriptionEnd.HasValue ? Model.SubscriptionEnd.Value.ToString("dd.MM.yyyy") : "-")" readonly tabindex="-1" />
+    </div>
+    <div class="field-row">
+        <label>Subscription Status:</label>
+        <input class="field-input" value="@Model.SubscriptionStatus" readonly tabindex="-1" />
+    </div>
+    <div class="field-row">
+        <label>Rented Content Number:</label>
+        <input class="field-input" value="@Model.RentedContentCount" readonly tabindex="-1" />
+    </div>
+    <div class="field-row">
+        <label>Role:</label>
+        <input class="field-input" value="@Model.Role" readonly tabindex="-1" />
+    </div>
+
+    <div class="rental-label">Rental Contents:</div>
+    <div class="rental-grid">
+        @foreach (var c in Model.RentedContents)
+        {
+            if (!string.IsNullOrEmpty(c.PosterUrl))
+            {
+                <img src="@Url.Content(c.PosterUrl)" alt="@c.Title" title="@c.Title" loading="lazy" onerror="this.style.visibility='hidden'" />
+            }
+        }
+        @if (!Model.RentedContents.Any())
+        {
+            <p class="panel-hint">This user has not rented anything yet.</p>
+        }
+    </div>
+
+    <div class="panel-actions">
+        <button type="submit" class="admin-btn">Save Changes</button>
+        <button type="submit" class="admin-btn cancel" formaction="@Url.Action("Delete")"
+                onclick="return confirm('Delete this user and their rentals? This cannot be undone.');">Delete User</button>
+    </div>
+}

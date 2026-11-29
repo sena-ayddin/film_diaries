@@ -1,0 +1,100 @@
+@model film_diaries.ViewModels.AdminUserIndexViewModel
+@{
+    ViewBag.Title = "User Management";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/Content/css/admin_user.css" />
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="admin-alert success" role="status">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="admin-alert error" role="alert">@TempData["Error"]</div>
+}
+
+<div class="user-search">
+    <input id="userSearch" class="admin-input" type="search" placeholder="Search User Id or Name"
+           value="@Model.Query" autocomplete="off" data-search-url="@Url.Action("Search")" />
+</div>
+
+<div class="user-layout">
+    <section class="admin-card user-list-card">
+        <div class="table-scroll">
+            <table class="user-table" id="userTable" data-details-url="@Url.Action("Details")">
+                <thead>
+                    <tr>
+                        <th data-type="num">User Id <span class="sort">&#9650;</span></th>
+                        <th data-type="text">User Name <span class="sort">&#9650;</span></th>
+                        <th data-type="date">Subscription Start <span class="sort">&#9650;</span></th>
+                        <th data-type="date">Subscription Ends <span class="sort">&#9650;</span></th>
+                    </tr>
+                </thead>
+                <tbody id="userTableBody">
+                    @Html.Partial("_UserRows", Model.Users)
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="user-side">
+        <section class="admin-card">
+            <h2 class="admin-card-title">Edit User</h2>
+            <div id="editPanelBody">
+                @if (Model.Edit != null)
+                {
+                    @Html.Partial("_EditUser", Model.Edit)
+                }
+                else
+                {
+                    <p class="panel-hint">Select a user from the list to edit their details.</p>
+                }
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card-title">Add User</h2>
+            @using (Html.BeginForm("Add", "AdminUser", FormMethod.Post, new { id = "addUserForm" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="field-row">
+                    @Html.LabelFor(m => m.Add.FullName, "User Full Name:")
+                    @Html.TextBoxFor(m => m.Add.FullName, new { @class = "field-input", maxlength = 50 })
+                </div>
+                @Html.ValidationMessageFor(m => m.Add.FullName, "", new { @class = "field-error" })
+
+                <div class="field-row">
+                    @Html.LabelFor(m => m.Add.Email, "User Email:")
+                    @Html.TextBoxFor(m => m.Add.Email, new { @class = "field-input", type = "email", maxlength = 100 })
+                </div>
+                @Html.ValidationMessageFor(m => m.Add.Email, "", new { @class = "field-error" })
+
+                <div class="field-row">
+                    @Html.LabelFor(m => m.Add.Password, "User Password:")
+                    @Html.PasswordFor(m => m.Add.Password, new { @class = "field-input", maxlength = 100, autocomplete = "new-password" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Add.Password, "", new { @class = "field-error" })
+
+                <div class="field-row">
+                    @Html.LabelFor(m => m.Add.Role, "Role:")
+                    @Html.DropDownListFor(m => m.Add.Role, new SelectList(new[] { "User", "Admin" }), new { @class = "field-input" })
+                </div>
+                @Html.ValidationMessageFor(m => m.Add.Role, "", new { @class = "field-error" })
+
+                <div class="panel-actions">
+                    <button type="submit" class="admin-btn">Add User</button>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/admin_user.js"></script>
+}

@@ -1,0 +1,14 @@
+@model IEnumerable<film_diaries.ViewModels.UserRowViewModel>
+@foreach (var u in Model)
+{
+    <tr data-id="@u.UserId" tabindex="0">
+        <td data-v="@u.UserId">@u.UserId</td>
+        <td data-v="@u.UserName">@u.UserName</td>
+        <td data-v="@(u.SubscriptionStart.HasValue ? u.SubscriptionStart.Value.ToString("yyyyMMdd") : "")">@(u.SubscriptionStart.HasValue ? u.SubscriptionStart.Value.ToString("dd.MM.yyyy") : "-")</td>
+        <td data-v="@(u.SubscriptionEnd.HasValue ? u.SubscriptionEnd.Value.ToString("yyyyMMdd") : "")">@(u.SubscriptionEnd.HasValue ? u.SubscriptionEnd.Value.ToString("dd.MM.yyyy") : "-")</td>
+    </tr>
+}
+@if (!Model.Any())
+{
+    <tr class="empty"><td colspan="4">No users match your search.</td></tr>
+}
