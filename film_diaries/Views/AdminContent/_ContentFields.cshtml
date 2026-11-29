@@ -1,0 +1,76 @@
+@model film_diaries.ViewModels.ContentFormViewModel
+@* Edit ve Add formlarinin ortak alanlari. Add formunda alan adlari "Add." on ekiyle uretilir. *@
+
+<div class="field-row">
+    @Html.LabelFor(m => m.ContentName, "Content Name:")
+    @Html.TextBoxFor(m => m.ContentName, new { @class = "field-input", maxlength = 100 })
+</div>
+@Html.ValidationMessageFor(m => m.ContentName, "", new { @class = "field-error" })
+
+<div class="field-row">
+    @Html.LabelFor(m => m.StudioName, "Studio Name:")
+    @Html.TextBoxFor(m => m.StudioName, new { @class = "field-input", maxlength = 100 })
+</div>
+@Html.ValidationMessageFor(m => m.StudioName, "", new { @class = "field-error" })
+
+<div class="field-row">
+    @Html.LabelFor(m => m.ReleaseDate, "Released:")
+    @Html.TextBoxFor(m => m.ReleaseDate, "{0:yyyy-MM-dd}", new { @class = "field-input", type = "date" })
+</div>
+@Html.ValidationMessageFor(m => m.ReleaseDate, "", new { @class = "field-error" })
+
+<div class="choice-row">
+    <span class="field-label">Content Type:</span>
+    <label class="choice">@Html.RadioButtonFor(m => m.ContentType, "Movie")<span>Movie</span></label>
+    <label class="choice">@Html.RadioButtonFor(m => m.ContentType, "Series")<span>Series</span></label>
+</div>
+@Html.ValidationMessageFor(m => m.ContentType, "", new { @class = "field-error" })
+
+<div class="series-only season-builder">
+    <div class="builder-box">
+        <div class="builder-col">
+            <span class="field-label">Seasons:</span>
+            <div class="season-chips"></div>
+        </div>
+        <div class="builder-col">
+            <span class="field-label">Episode Number:</span>
+            <div class="episode-chips"></div>
+        </div>
+    </div>
+    @Html.HiddenFor(m => m.EpisodeStructure, new { @class = "episode-structure" })
+    @Html.ValidationMessageFor(m => m.EpisodeStructure, "", new { @class = "field-error" })
+</div>
+
+<div class="field-row">
+    @Html.LabelFor(m => m.Price, "Content Price:")
+    @Html.TextBoxFor(m => m.Price, new { @class = "field-input", inputmode = "decimal", maxlength = 7 })
+</div>
+@Html.ValidationMessageFor(m => m.Price, "", new { @class = "field-error" })
+
+<div class="field-row">
+    @Html.LabelFor(m => m.VideoUrl, "Video URL:")
+    @Html.TextBoxFor(m => m.VideoUrl, new { @class = "field-input", maxlength = 300 })
+</div>
+@Html.ValidationMessageFor(m => m.VideoUrl, "", new { @class = "field-error" })
+
+<div class="field-label">Genres:</div>
+<div class="chip-box">
+    @foreach (var g in Model.AllGenres)
+    {
+        <label class="choice"><input type="checkbox" name="@Html.NameFor(m => m.SelectedGenreIds)" value="@g.Id" @(Model.SelectedGenreIds != null && Model.SelectedGenreIds.Contains(g.Id) ? "checked" : null) /><span>@g.Name</span></label>
+    }
+</div>
+@Html.ValidationMessageFor(m => m.SelectedGenreIds, "", new { @class = "field-error" })
+
+<div class="poster-row">
+    <span class="field-label">Poster:</span>
+    @if (!string.IsNullOrEmpty(Model.CurrentPosterUrl))
+    {
+        <img class="poster-thumb" src="@Url.Content(Model.CurrentPosterUrl)" alt="Current poster" onerror="this.style.display='none'" />
+    }
+    <label class="file-pick">
+        <input type="file" class="poster-file" name="@Html.NameFor(m => m.PosterFile)" accept=".jpg,.jpeg,.png,.webp" />
+        <span class="poster-name">Click to import an image.</span>
+    </label>
+</div>
+@Html.ValidationMessageFor(m => m.PosterFile, "", new { @class = "field-error" })

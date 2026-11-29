@@ -1,9 +1,99 @@
 /* ==========================================================
    admin_content.css
-   Sayfa      : Content Management (film/dizi ekle, düzenle, sil, listele)
-   View       : Views/AdminContent/Index, Create, Edit, Delete .cshtml
-   Controller : AdminContentController
-   Sorumlu    : Sena A.
-   Yükleme    : @section Styles { <link href="~/Content/css/admin_content.css" rel="stylesheet" /> }
-   Not        : common.css ve admin_layout.css AdminLayout'ta yüklenir; buraya sadece bu sayfaya özel stiller yazılır. user_layout.css admin sayfalarında YÜKLENMEZ.
+   Sayfa      : Content Management (tur ekle/sil kutusu, sezon-bolum secici, poster)
+   View       : Views/AdminContent/Index, _EditContent, _ContentFields, _ContentRows
+   Not        : Ortak stiller admin_manage.css'te.
    ========================================================== */
+
+/* sag ustteki tur ekle / sil kutusu */
+.genre-box {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mini-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.mini-input {
+    flex: 1;
+    min-width: 170px;
+    background: transparent;
+    border: 0;
+    color: var(--cream);
+    font-family: "Lexend", sans-serif;
+    font-size: 11px;
+    padding: 4px 6px;
+    outline: none;
+}
+
+    .mini-input::placeholder {
+        color: var(--muted);
+    }
+
+/* sezon / bolum secici */
+.builder-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: var(--plum-dark);
+    border-radius: 12px;
+    padding: 8px 10px 4px;
+    margin-bottom: 6px;
+}
+
+.builder-col {
+    min-height: 56px;
+    max-height: 110px;
+    overflow-y: auto;
+}
+
+    .builder-col .field-label {
+        display: block;
+        margin-bottom: 4px;
+    }
+
+/* poster */
+.poster-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.poster-thumb {
+    width: 36px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.file-pick {
+    position: relative;
+    cursor: pointer;
+    font-size: 11px;
+}
+
+    .file-pick input {
+        position: absolute;
+        opacity: 0;
+        width: 1px;
+        height: 1px;
+    }
+
+    .file-pick .poster-name {
+        background: rgba(245, 240, 232, 0.08);
+        border-radius: 10px;
+        padding: 6px 12px;
+        display: inline-block;
+    }
+
+    .file-pick input:focus-visible + .poster-name {
+        outline: 2px solid var(--cream);
+    }

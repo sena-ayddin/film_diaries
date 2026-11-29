@@ -1,0 +1,14 @@
+@model IEnumerable<film_diaries.ViewModels.ContentRowViewModel>
+@foreach (var c in Model)
+{
+    <tr data-id="@c.ContentId" tabindex="0">
+        <td data-v="@c.ContentId">@c.ContentId</td>
+        <td data-v="@c.Name">@c.Name</td>
+        <td data-v="@c.ReleaseDate.ToString("yyyyMMdd")">@c.ReleaseDate.ToString("dd.MM.yyyy")</td>
+        <td data-v="@c.ContentType">@c.ContentType</td>
+    </tr>
+}
+@if (!Model.Any())
+{
+    <tr class="empty"><td colspan="4">No contents match your search.</td></tr>
+}

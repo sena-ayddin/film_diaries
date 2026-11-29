@@ -1,9 +1,11 @@
 /* ==========================================================
    admin_notification.css
-   Sayfa      : Notification Management (bildirim oluştur ve gönder)
-   View       : Views/AdminNotification/Index, Create .cshtml
-   Controller : AdminNotificationController
-   Sorumlu    : Sena A.
-   Yükleme    : @section Styles { <link href="~/Content/css/admin_notification.css" rel="stylesheet" /> }
-   Not        : common.css ve admin_layout.css AdminLayout'ta yüklenir; buraya sadece bu sayfaya özel stiller yazılır. user_layout.css admin sayfalarında YÜKLENMEZ.
+   Sayfa      : Notification Management
+   View       : Views/AdminNotification/Index, _EditNotification, _NotificationFields, _NotificationRows
+   Not        : Ortak stiller admin_manage.css'te. Bu sayfaya ozel stil gerekirse buraya yaz.
    ========================================================== */
+
+/* tarih/saat alani sistem renk semasina uysun */
+input[type="datetime-local"].field-input {
+    color-scheme: dark;
+}

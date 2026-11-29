@@ -1,0 +1,15 @@
+@model IEnumerable<film_diaries.ViewModels.NotificationRowViewModel>
+@foreach (var n in Model)
+{
+    <tr data-id="@n.NotificationId" tabindex="0">
+        <td data-v="@n.NotificationId">@n.NotificationId</td>
+        <td data-v="@n.Title">@n.Title</td>
+        <td data-v="@n.SendAt.ToString("yyyyMMddHHmm")">@n.SendAt.ToString("dd.MM.yyyy HH:mm")</td>
+        <td data-v="@film_diaries.ViewModels.AudienceHelper.Label(n.Audience)">@film_diaries.ViewModels.AudienceHelper.Label(n.Audience)</td>
+        <td data-v="@n.AdminName">@n.AdminName</td>
+    </tr>
+}
+@if (!Model.Any())
+{
+    <tr class="empty"><td colspan="5">No notifications match your search.</td></tr>
+}

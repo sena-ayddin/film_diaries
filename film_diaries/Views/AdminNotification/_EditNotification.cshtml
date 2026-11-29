@@ -1,0 +1,19 @@
+@model film_diaries.ViewModels.NotificationFormViewModel
+@using (Html.BeginForm("Edit", "AdminNotification", FormMethod.Post, new { id = "editNotificationForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.NotificationId)
+
+    <div class="field-row">
+        <label>Notification Id:</label>
+        <input class="field-input" value="@Model.NotificationId" readonly tabindex="-1" />
+    </div>
+
+    @Html.Partial("_NotificationFields", Model)
+
+    <div class="panel-actions">
+        <button type="submit" class="admin-btn">Save Changes</button>
+        <button type="submit" class="admin-btn cancel" formaction="@Url.Action("Delete")"
+                onclick="return confirm('Delete this notification? It will also disappear from users\' inboxes.');">Delete Notification</button>
+    </div>
+}

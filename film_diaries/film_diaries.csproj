@@ -99,6 +99,7 @@
     <Content Include="Content\css\admin_dashboard.css" />
     <Content Include="Content\css\admin_genre.css" />
     <Content Include="Content\css\admin_layout.css" />
+    <Content Include="Content\css\admin_manage.css" />
     <Content Include="Content\css\admin_notification.css" />
     <Content Include="Content\css\admin_user.css" />
     <Content Include="Content\css\common.css" />
@@ -133,6 +134,8 @@
     <Content Include="Content\images\yatay\Ghibli_The_Wind_Rises.jpg" />
     <Content Include="Content\images\yatay\spiderman.jpg" />
     <Content Include="Global.asax" />
+    <Content Include="Scripts\admin_content.js" />
+    <Content Include="Scripts\admin_list.js" />
     <Content Include="Scripts\admin_user.js" />
     <Content Include="Scripts\contact.js" />
     <Content Include="Scripts\index.js" />
@@ -141,7 +144,10 @@
   <ItemGroup>
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AdminContentController.cs" />
     <Compile Include="Controllers\AdminDashboardController.cs" />
+    <Compile Include="Controllers\AdminGenreController.cs" />
+    <Compile Include="Controllers\AdminNotificationController.cs" />
     <Compile Include="Controllers\AdminUserController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\MoviesController.cs" />
@@ -150,8 +156,11 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\PasswordHasher.cs" />
+    <Compile Include="Models\GeciciOnizlemeModelleri.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ViewModels\AdminContentViewModels.cs" />
     <Compile Include="ViewModels\AdminDashboardViewModel.cs" />
+    <Compile Include="ViewModels\AdminNotificationViewModels.cs" />
     <Compile Include="ViewModels\AdminUserViewModels.cs" />
   </ItemGroup>
   <ItemGroup>
@@ -259,6 +268,14 @@
     <Content Include="Views\AdminUser\Index.cshtml" />
     <Content Include="Views\AdminUser\_EditUser.cshtml" />
     <Content Include="Views\AdminUser\_UserRows.cshtml" />
+    <Content Include="Views\AdminContent\Index.cshtml" />
+    <Content Include="Views\AdminContent\_ContentFields.cshtml" />
+    <Content Include="Views\AdminContent\_ContentRows.cshtml" />
+    <Content Include="Views\AdminContent\_EditContent.cshtml" />
+    <Content Include="Views\AdminNotification\Index.cshtml" />
+    <Content Include="Views\AdminNotification\_EditNotification.cshtml" />
+    <Content Include="Views\AdminNotification\_NotificationFields.cshtml" />
+    <Content Include="Views\AdminNotification\_NotificationRows.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -268,7 +285,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Models\" />
   </ItemGroup>
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>

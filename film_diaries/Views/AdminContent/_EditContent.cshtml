@@ -1,0 +1,19 @@
+@model film_diaries.ViewModels.ContentFormViewModel
+@using (Html.BeginForm("Edit", "AdminContent", FormMethod.Post, new { id = "editContentForm", enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.ContentId)
+
+    <div class="field-row">
+        <label>Content Id:</label>
+        <input class="field-input" value="@Model.ContentId" readonly tabindex="-1" />
+    </div>
+
+    @Html.Partial("_ContentFields", Model)
+
+    <div class="panel-actions">
+        <button type="submit" class="admin-btn">Save Changes</button>
+        <button type="submit" class="admin-btn cancel" formaction="@Url.Action("Delete")"
+                onclick="return confirm('Delete this content? This cannot be undone.');">Delete Content</button>
+    </div>
+}

@@ -1,0 +1,98 @@
+@model film_diaries.ViewModels.AdminContentIndexViewModel
+@{
+    ViewBag.Title = "Content Management";
+    Layout = "~/Views/Shared/AdminLayout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/Content/css/admin_manage.css" />
+    <link rel="stylesheet" href="~/Content/css/admin_content.css" />
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="admin-alert success" role="status">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="admin-alert error" role="alert">@TempData["Error"]</div>
+}
+
+<div class="manage-top">
+    <input id="listSearch" class="admin-input" type="search" placeholder="Search Content Id or Name"
+           value="@Model.Query" autocomplete="off" data-search-url="@Url.Action("Search")" />
+
+    <div class="genre-box">
+        @using (Html.BeginForm("Add", "AdminGenre", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="mini-row">
+                <input class="mini-input" name="newGenreName" placeholder="Enter New Genre Name" maxlength="40" required />
+                <button type="submit" class="admin-btn">Add New Genre</button>
+            </div>
+        }
+        @using (Html.BeginForm("Delete", "AdminGenre", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <div class="mini-row">
+                <input class="mini-input" name="genreName" placeholder="Enter Genre Name" maxlength="40" required />
+                <button type="submit" class="admin-btn"
+                        onclick="return confirm('Delete this genre? It will also be removed from all contents.');">Delete Genre</button>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="split-layout">
+    <section class="admin-card list-card">
+        <div class="table-scroll">
+            <table class="data-table" id="listTable" data-details-url="@Url.Action("Details")" data-id-input="ContentId">
+                <thead>
+                    <tr>
+                        <th data-type="num">Content Id <span class="sort">&#9650;</span></th>
+                        <th data-type="text">Content Name <span class="sort">&#9650;</span></th>
+                        <th data-type="date">Release Date <span class="sort">&#9650;</span></th>
+                        <th data-type="text">Content Type <span class="sort">&#9650;</span></th>
+                    </tr>
+                </thead>
+                <tbody id="listBody">
+                    @Html.Partial("_ContentRows", Model.Rows)
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <div class="side-stack">
+        <section class="admin-card">
+            <h2 class="admin-card-title">Edit Content</h2>
+            <div id="editPanelBody">
+                @if (Model.Edit != null)
+                {
+                    @Html.Partial("_EditContent", Model.Edit)
+                }
+                else
+                {
+                    <p class="panel-hint">Select a content from the list to edit it.</p>
+                }
+            </div>
+        </section>
+
+        <section class="admin-card">
+            <h2 class="admin-card-title">Add Content</h2>
+            @using (Html.BeginForm("Add", "AdminContent", FormMethod.Post, new { id = "addContentForm", enctype = "multipart/form-data" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.Partial("_ContentFields", Model.Add, new ViewDataDictionary(ViewData) { TemplateInfo = new TemplateInfo { HtmlFieldPrefix = "Add" } })
+                <div class="panel-actions">
+                    <button type="submit" class="admin-btn">Add Content</button>
+                </div>
+            }
+        </section>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/Scripts/jquery.validate.min.js"></script>
+    <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/admin_list.js"></script>
+    <script src="~/Scripts/admin_content.js"></script>
+}

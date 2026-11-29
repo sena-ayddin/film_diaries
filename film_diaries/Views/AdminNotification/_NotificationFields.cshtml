@@ -1,0 +1,34 @@
+@model film_diaries.ViewModels.NotificationFormViewModel
+@* Edit ve Add formlarinin ortak alanlari. Add formunda alan adlari "Add." on ekiyle uretilir. *@
+
+<div class="field-row">
+    @Html.LabelFor(m => m.Title, "Notification Title:")
+    @Html.TextBoxFor(m => m.Title, new { @class = "field-input", maxlength = 100 })
+</div>
+@Html.ValidationMessageFor(m => m.Title, "", new { @class = "field-error" })
+
+<div class="field-row column">
+    @Html.LabelFor(m => m.Message, "Description:")
+    @Html.TextAreaFor(m => m.Message, 6, 40, new { @class = "field-input", maxlength = 1000 })
+</div>
+@Html.ValidationMessageFor(m => m.Message, "", new { @class = "field-error" })
+
+<div class="field-row">
+    @Html.LabelFor(m => m.SendAt, "Date:")
+    @Html.TextBoxFor(m => m.SendAt, "{0:yyyy-MM-ddTHH:mm}", new { @class = "field-input", type = "datetime-local" })
+</div>
+@Html.ValidationMessageFor(m => m.SendAt, "", new { @class = "field-error" })
+
+<div class="choice-row">
+    <span class="field-label">For:</span>
+    <label class="choice">@Html.RadioButtonFor(m => m.Audience, "General")<span>General</span></label>
+    <label class="choice">@Html.RadioButtonFor(m => m.Audience, "LoggedIn")<span>Logged in Users</span></label>
+    <label class="choice">@Html.RadioButtonFor(m => m.Audience, "Subscribed")<span>Subscribed Users</span></label>
+</div>
+@Html.ValidationMessageFor(m => m.Audience, "", new { @class = "field-error" })
+
+<div class="field-row">
+    @Html.LabelFor(m => m.AdminName, "Admin Name:")
+    @Html.TextBoxFor(m => m.AdminName, new { @class = "field-input", maxlength = 50 })
+</div>
+@Html.ValidationMessageFor(m => m.AdminName, "", new { @class = "field-error" })
