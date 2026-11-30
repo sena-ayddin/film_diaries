@@ -33,11 +33,15 @@
         @using (Html.BeginForm("Delete", "AdminGenre", FormMethod.Post))
         {
             @Html.AntiForgeryToken()
-            <div class="mini-row">
-                <input class="mini-input" name="genreName" placeholder="Enter Genre Name" maxlength="40" required />
-                <button type="submit" class="admin-btn"
-                        onclick="return confirm('Delete this genre? It will also be removed from all contents.');">Delete Genre</button>
-            </div>
+    <div class="mini-row">
+        <input id="genreNameInput" class="mini-input" name="genreName" placeholder="Enter Genre Name" maxlength="40" required
+               list="genreNames" autocomplete="off" data-suggest-url="@Url.Action("Suggest", "AdminGenre")" />
+        <datalist id="genreNames"></datalist>
+        <button type="submit" class="admin-btn"
+                onclick="return confirm('Delete this genre? It will also be removed from all contents.');">
+            Delete Genre
+        </button>
+    </div>
         }
     </div>
 </div>

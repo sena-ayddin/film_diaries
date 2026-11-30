@@ -71,4 +71,30 @@
 
     $(document).on('admin:panel-loaded', function (e, $panel) { initAll($panel); });
     $(function () { initAll($(document)); });
+
+    // ---- tur onerileri: JsonResult + $.ajax ----
+    $(function () {
+        var $input = $('#genreNameInput');
+        if (!$input.length) { return; }
+        var $list = $('#genreNames');
+
+        $input.on('input', function () {
+            $.ajax({
+                type: 'get',
+                url: $input.data('suggest-url'),
+                dataType: 'json',
+                data: { term: $.trim($input.val()) },
+                success: function (names) {
+                    $list.empty();
+                    $.each(names, function (i, name) {
+                        $list.append($('<option>').val(name));
+                    });
+                },
+                error: function (error) {
+                    console.log('Error:', error);
+                }
+            });
+        });
+    });
+
 })(jQuery);

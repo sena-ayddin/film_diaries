@@ -17,8 +17,21 @@
 }
 
 <div class="user-search">
-    <input id="userSearch" class="admin-input" type="search" placeholder="Search User Id or Name"
-           value="@Model.Query" autocomplete="off" data-search-url="@Url.Action("Search")" />
+    @using (Ajax.BeginForm("Search", "AdminUser", new AjaxOptions
+    {
+        HttpMethod = "GET",
+        UpdateTargetId = "userTableBody",
+        InsertionMode = InsertionMode.Replace,
+        LoadingElementId = "searchLoading",
+        OnSuccess = "userSearchDone",
+        OnFailure = "userSearchFailed"
+    }))
+    {
+        <input id="userSearch" name="q" class="admin-input" type="search" placeholder="Search User Id or Name"
+               value="@Model.Query" autocomplete="off" />
+        <button type="submit" class="admin-btn">Search</button>
+        <span id="searchLoading" class="search-loading" style="display:none">Searching...</span>
+    }
 </div>
 
 <div class="user-layout">
@@ -96,5 +109,6 @@
 @section Scripts {
     <script src="~/Scripts/jquery.validate.min.js"></script>
     <script src="~/Scripts/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/Scripts/jquery.unobtrusive-ajax.min.js"></script>
     <script src="~/Scripts/admin_user.js"></script>
 }

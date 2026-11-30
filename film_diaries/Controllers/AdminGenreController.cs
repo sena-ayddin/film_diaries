@@ -14,6 +14,20 @@ namespace film_diaries.Controllers
         private readonly FilmDiariesContext db = new FilmDiariesContext();
         private static readonly Regex NamePattern = new Regex(@"^[\p{L}\p{N}][\p{L}\p{N} \-']{1,39}$");
 
+        // AJAX: yazarken tur onerileri (JSON)
+        [HttpGet]
+        public JsonResult Suggest(string term)
+        {
+            term = (term ?? "").Trim();
+            var names = db.Set<Genre>()
+                          .Where(g => term == "" || g.GenreName.Contains(term))
+                          .OrderBy(g => g.GenreName)
+                          .Select(g => g.GenreName)
+                          .Take(10)
+                          .ToList();
+            return Json(names, JsonRequestBehavior.AllowGet);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Add(string newGenreName)

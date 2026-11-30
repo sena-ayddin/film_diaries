@@ -38,18 +38,21 @@
         }
     });
 
-    // ---- arama (AJAX, 300 ms bekleyerek) ----
+    // ---- arama: Ajax.BeginForm formunu 300 ms bekleyerek gönder ----
     $search.on('input', function () {
         clearTimeout(timer);
         timer = setTimeout(function () {
-            var selectedId = $panel.find('input[name="UserId"]').val();
-            $.get($search.data('search-url'), { q: $.trim($search.val()) })
-                .done(function (html) {
-                    $body.html(html);
-                    markSelected(selectedId);
-                });
+            $search.closest('form').trigger('submit');
         }, 300);
     });
+
+    // AjaxOptions'taki OnSuccess / OnFailure bu iki fonksiyonu çağırır
+    window.userSearchDone = function () {
+        markSelected($panel.find('input[name="UserId"]').val());
+    };
+    window.userSearchFailed = function () {
+        $body.html('<tr class="empty"><td colspan="4">Search failed. Try again.</td></tr>');
+    };
 
     // ---- siralama (istemci tarafi) ----
     $table.find('th[data-type]').on('click', function () {

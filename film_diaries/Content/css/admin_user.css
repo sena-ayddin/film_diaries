@@ -165,3 +165,18 @@ select.field-input option {
         height: 420px;
     }
 }
+
+.user-search form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.user-search .admin-input {
+    flex: 1;
+}
+
+.search-loading {
+    font-size: 11px;
+    color: var(--muted);
+}
