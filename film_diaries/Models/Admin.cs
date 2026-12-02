@@ -11,8 +11,17 @@ namespace film_diaries.Models
     public class Admin
     {
         [Key] public int AdminID { get; set; }
+
+        [Required]
+        [StringLength(100)]
         public string AdminName { get; set; }
+
+        [Required]
+        [EmailAddress]
+        [StringLength(150)]
         public string AdminEmail { get; set; }
+
+        [Required]
         public string AdminPasswordHash { get; set; }
     }
 }

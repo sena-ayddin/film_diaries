@@ -11,9 +11,19 @@ namespace film_diaries.Models
     public class User
     {
         [Key] public long UserID { get; set; }
+
+        [Required]
+        [StringLength(100)]
         public string UserName { get; set; }
+
+        [Required]
+        [EmailAddress]
+        [StringLength(150)]
         public string UserEmail { get; set; }
+
+        [Required]
         public string UserPasswordHash { get; set; }
+
         public DateTime CreatedAt { get; set; }
     }
 }
