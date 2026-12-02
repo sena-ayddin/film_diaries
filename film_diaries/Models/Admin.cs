@@ -22,6 +22,7 @@ namespace film_diaries.Models
         public string AdminEmail { get; set; }
 
         [Required]
+        [StringLength(256)]
         public string AdminPasswordHash { get; set; }
     }
 }

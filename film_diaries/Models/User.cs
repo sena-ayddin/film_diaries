@@ -22,6 +22,7 @@ namespace film_diaries.Models
         public string UserEmail { get; set; }
 
         [Required]
+        [StringLength(256)]
         public string UserPasswordHash { get; set; }
 
         public DateTime CreatedAt { get; set; }
