@@ -161,7 +161,21 @@
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
     <Compile Include="Helpers\PasswordHasher.cs" />
-    <Compile Include="Models\GeciciOnizlemeModelleri.cs" />
+    <Compile Include="Models\Admin.cs" />
+    <Compile Include="Models\Content.cs" />
+    <Compile Include="Models\ContentGenre.cs" />
+    <Compile Include="Models\Episode.cs" />
+    <Compile Include="Models\FilmDiariesContext.cs" />
+    <Compile Include="Models\Genre.cs" />
+    <Compile Include="Models\Notification.cs" />
+    <Compile Include="Models\Purchase.cs" />
+    <Compile Include="Models\Subscription.cs" />
+    <Compile Include="Models\User.cs" />
+    <Compile Include="Models\UserNotification.cs" />
+    <Compile Include="Models\WatchHistory.cs" />
+    <Compile Include="Models\WatchHistoryItem.cs" />
+    <Compile Include="Models\WatchList.cs" />
+    <Compile Include="Models\WatchListItem.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="ViewModels\AdminContentViewModels.cs" />
     <Compile Include="ViewModels\AdminDashboardViewModel.cs" />
@@ -306,7 +320,7 @@
           <AutoAssignPort>True</AutoAssignPort>
           <DevelopmentServerPort>62599</DevelopmentServerPort>
           <DevelopmentServerVPath>/</DevelopmentServerVPath>
-          <IISUrl>https://localhost:44354/</IISUrl>
+          <IISUrl>https://localhost:44355/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
           <CustomServerUrl>

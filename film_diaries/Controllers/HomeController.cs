@@ -1,22 +1,179 @@
-﻿using System.Web.Mvc;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Web.Mvc;
+using film_diaries.Models;
+using System.Net;
 
 namespace film_diaries.Controllers
 {
     public class HomeController : Controller
     {
+        private FilmDiariesContext db = new FilmDiariesContext();
+
+        // 1. Ana Sayfa (Home/Index)
         public ActionResult Index()
         {
-            return View();
+            var allContents = db.Contents
+                                .OrderByDescending(c => c.ContentReleaseDate)
+                                .ToList();
+
+            // Sponsor (Öne Çıkan) Film ve Türleri
+            var sponsorMovie = allContents.FirstOrDefault(c => c.ContentAccessType == "Rent")
+                               ?? allContents.FirstOrDefault();
+            ViewBag.SponsorMovie = sponsorMovie;
+
+            if (sponsorMovie != null)
+            {
+                var genreIds = db.ContentGenres
+                                 .Where(cg => cg.ContentID == sponsorMovie.ContentID)
+                                 .Select(cg => cg.GenreID)
+                                 .ToList();
+                var genreNames = db.Genres
+                                   .Where(g => genreIds.Contains(g.GenreID))
+                                   .Select(g => g.GenreName)
+                                   .ToList();
+                ViewBag.SponsorGenres = string.Join("/", genreNames);
+            }
+
+            // Aylık Abonelik Ücreti
+            var sampleSub = db.Subscriptions.FirstOrDefault();
+            ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
+
+            // "We are still right where you left us..." (İzlemeye Devam Et)
+            List<Content> continueWatching = new List<Content>();
+            long? currentUserId = Session["UserID"] != null ? (long?)Convert.ToInt64(Session["UserID"]) : null;
+
+            if (currentUserId != null)
+            {
+                var history = db.WatchHistories.FirstOrDefault(wh => wh.UserID == currentUserId);
+                if (history != null)
+                {
+                    var continueIds = db.WatchHistoryItems
+                                        .Where(whi => whi.WatchHistoryID == history.WatchHistoryID && !whi.Completed)
+                                        .OrderByDescending(whi => whi.LastWatchedAt)
+                                        .Select(whi => whi.ContentID)
+                                        .ToList();
+                    continueWatching = allContents.Where(c => continueIds.Contains(c.ContentID)).ToList();
+                }
+            }
+            ViewBag.ContinueWatching = continueWatching.Any() ? continueWatching : allContents.Take(3).ToList();
+
+            // "Just for you" (Sizin İçin)
+            ViewBag.JustForYou = allContents.Take(9).ToList();
+
+            // "Since you liked [X]..." (Benzer İçerikler)
+            var referenceContent = allContents.Skip(1).FirstOrDefault() ?? allContents.FirstOrDefault();
+            ViewBag.ReferenceContent = referenceContent;
+
+            if (referenceContent != null)
+            {
+                var refGenreIds = db.ContentGenres
+                                    .Where(cg => cg.ContentID == referenceContent.ContentID)
+                                    .Select(cg => cg.GenreID)
+                                    .ToList();
+
+                var similarContentIds = db.ContentGenres
+                                          .Where(cg => refGenreIds.Contains(cg.GenreID) && cg.ContentID != referenceContent.ContentID)
+                                          .Select(cg => cg.ContentID)
+                                          .Distinct()
+                                          .ToList();
+
+                var similarContents = allContents.Where(c => similarContentIds.Contains(c.ContentID)).ToList();
+                ViewBag.SimilarContents = similarContents.Any() ? similarContents : allContents.Take(8).ToList();
+            }
+            else
+            {
+                ViewBag.SimilarContents = new List<Content>();
+            }
+
+            // "Top Rated" (En Çok Tercih Edilen / Popüler 3 İçerik)
+            var topPurchasedIds = db.Purchases
+                                    .GroupBy(p => p.ContentID)
+                                    .OrderByDescending(g => g.Count())
+                                    .Select(g => g.Key)
+                                    .Take(3)
+                                    .ToList();
+
+            var topRated = allContents.Where(c => topPurchasedIds.Contains(c.ContentID)).ToList();
+            ViewBag.TopRated = topRated.Any() ? topRated : allContents.Take(3).ToList();
+
+            return View(allContents);
         }
 
+        // 2. İçerik Sayfası (Home/Details/5)
+        public ActionResult Details(long? id)
+        {
+            if (id == null)
+            {
+                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
+            }
+
+            var content = db.Contents.Find(id);
+            if (content == null)
+            {
+                return HttpNotFound();
+            }
+
+            // İçeriğin türlerini çekme
+            var genreIds = db.ContentGenres
+                             .Where(cg => cg.ContentID == id)
+                             .Select(cg => cg.GenreID)
+                             .ToList();
+            ViewBag.Genres = db.Genres.Where(g => genreIds.Contains(g.GenreID)).ToList();
+
+            // Dizi ise sezon ve bölümlerini çekme
+            if (content.ContentType == "Series")
+            {
+                ViewBag.Episodes = db.Episodes
+                                     .Where(e => e.ContentID == id)
+                                     .OrderBy(e => e.SeasonNumber)
+                                     .ThenBy(e => e.EpisodeNumber)
+                                     .ToList();
+            }
+
+            return View(content);
+        }
+
+        // 3. Arama Sayfası (Home/Search?query=...)
+        public ActionResult Search(string query)
+        {
+            ViewBag.SearchQuery = query;
+
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return View(new List<Content>());
+            }
+
+            var results = db.Contents
+                            .Where(c => c.ContentTitle.Contains(query) ||
+                                        c.ContentDescription.Contains(query) ||
+                                        c.StudioName.Contains(query))
+                            .OrderByDescending(c => c.ContentReleaseDate)
+                            .ToList();
+
+            return View(results);
+        }
+
+        // 4. Hakkımızda (Home/About)
         public ActionResult About()
         {
             return View();
         }
 
+        // 5. İletişim (Home/Contact)
         public ActionResult Contact()
         {
             return View();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }
