@@ -36,14 +36,14 @@
                 <!-- Açılır Menü (Popup) -->
                 <div class="profile-popup" id="profilePopup">
                     <div class="popup-header">
-                        <a class="popup-title" href="#">My Profile</a>
+                        <a class="popup-title" href="@Url.Action("MyProfile", "User")">My Profile</a>
                         <span class="header-icon material-symbols-outlined">account_circle</span>
                     </div>
                     <div class="popup-divider"></div>
                     <ul class="popup-menu">
-                        <li><a href="@Url.Action("MyList", "Account")">My List</a></li>
-                        <li><a href="#">Watch History</a></li>
-                        <li><a href="#">Settings</a></li>
+                        <li><a href="@Url.Action("MyList", "User")">My List</a></li>
+                        <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
+                        <li><a href="@Url.Action("Settings", "User")">Settings</a></li>
                     </ul>
                 </div>
             </div>
