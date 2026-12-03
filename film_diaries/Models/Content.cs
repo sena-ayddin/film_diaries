@@ -12,29 +12,32 @@ namespace film_diaries.Models
     {
         [Key] public long ContentID { get; set; }
 
-        [Required]
-        [StringLength(200)]
+        [Required(ErrorMessage = "Content title is required")]
+        [StringLength(200, ErrorMessage = "Title must be less than 200 characters")]
         public string ContentTitle { get; set; }
 
-        [Range(1, 1000)]
+        [Required(ErrorMessage = "Duration is required")]
+        [Range(1, 1000, ErrorMessage = "Duration must be between 1 and 1000 minutes")]
         public int ContentDuration { get; set; }
 
         public string ContentDescription { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Content type is required")]
         [StringLength(50)]
         public string ContentType { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Access type is required")]
         [StringLength(50)]
         public string ContentAccessType { get; set; }
 
+        [Required(ErrorMessage = "Release date is required")]
         public DateTime ContentReleaseDate { get; set; }
+
         public string PosterURL { get; set; }
         public string MediaURL { get; set; }
         public string StudioName { get; set; }
 
-        [Range(0, 10000)]
+        [Range(0, 10000, ErrorMessage = "Price must be between 0 and 10000")]
         public decimal ContentPrice { get; set; }
     }
 }

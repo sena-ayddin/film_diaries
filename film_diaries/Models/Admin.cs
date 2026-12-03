@@ -12,16 +12,16 @@ namespace film_diaries.Models
     {
         [Key] public int AdminID { get; set; }
 
-        [Required]
-        [StringLength(100)]
+        [Required(ErrorMessage = "Admin name is required")]
+        [StringLength(100, ErrorMessage = "Admin name must be less than 100 characters")]
         public string AdminName { get; set; }
 
-        [Required]
-        [EmailAddress]
-        [StringLength(150)]
+        [Required(ErrorMessage = "Admin email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        [StringLength(150, ErrorMessage = "Email must be less than 150 characters")]
         public string AdminEmail { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Password is required")]
         [StringLength(256)]
         public string AdminPasswordHash { get; set; }
     }

@@ -12,16 +12,16 @@ namespace film_diaries.Models
     {
         [Key] public long UserID { get; set; }
 
-        [Required]
-        [StringLength(100)]
+        [Required(ErrorMessage = "Username is required")]
+        [StringLength(100, ErrorMessage = "Username must be less than 100 characters")]
         public string UserName { get; set; }
 
-        [Required]
-        [EmailAddress]
-        [StringLength(150)]
+        [Required(ErrorMessage = "Email is required")]
+        [EmailAddress(ErrorMessage = "Invalid email format")]
+        [StringLength(150, ErrorMessage = "Email must be less than 150 characters")]
         public string UserEmail { get; set; }
 
-        [Required]
+        [Required(ErrorMessage = "Password is required")]
         [StringLength(256)]
         public string UserPasswordHash { get; set; }
 
