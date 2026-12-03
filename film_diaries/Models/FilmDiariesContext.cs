@@ -47,6 +47,23 @@ namespace film_diaries.Models
             ctx.SaveChanges();
 
             // 2. İçerikler (Contents)
+            var sponsorFilm = new Content
+            {
+                ContentTitle = "10 Things I Hate About You",
+                ContentDuration = 97, // 1h 37m
+                ContentDescription = "As soon as Cameron, a newbie at Padua High School, finds Bianca, he falls in love with her. However, to date Bianca, he must first get her older sister Kate, a mean feminist, to date someone.",
+                ContentType = "Movie",
+                ContentAccessType = "Rent",
+                ContentReleaseDate = new DateTime(1999, 3, 31),
+                PosterURL = "~/Content/images/background/sponsor.jpg",
+                MediaURL = "https://example.com",
+                StudioName = "Touchstone Pictures",
+                ContentPrice = 39.90m
+            };
+            ctx.Contents.Add(sponsorFilm);
+            ctx.SaveChanges();
+
+            // (Excel verileri gelene kadar geçici örnek içerikler)
             string[] titles = { "Night Harbor", "Paper Moons", "The Last Signal", "Glass Orchard", "Red Lantern", "Quiet Engines", "Salt and Ember", "Orbit Seven" };
             for (int i = 0; i < titles.Length; i++)
             {
@@ -78,8 +95,18 @@ namespace film_diaries.Models
 
             // 4. İçerik - Tür Eşleşmeleri (ContentGenre)
             var genres = ctx.Genres.OrderBy(g => g.GenreID).ToList();
+
+            // Sponsor filmin gerçek türleri (Comedy / Romance)
+            var comedyGenre = genres.FirstOrDefault(g => g.GenreName == "Comedy");
+            var romanceGenre = genres.FirstOrDefault(g => g.GenreName == "Romance");
+            if (comedyGenre != null) ctx.ContentGenres.Add(new ContentGenre { ContentID = sponsorFilm.ContentID, GenreID = comedyGenre.GenreID });
+            if (romanceGenre != null) ctx.ContentGenres.Add(new ContentGenre { ContentID = sponsorFilm.ContentID, GenreID = romanceGenre.GenreID });
+
+            // Diğer içerikler için otomatik tür ataması
             for (int i = 0; i < contents.Count; i++)
             {
+                if (contents[i].ContentID == sponsorFilm.ContentID) continue;
+
                 int a = i % genres.Count, b = (i * 3 + 5) % genres.Count;
                 ctx.ContentGenres.Add(new ContentGenre { ContentID = contents[i].ContentID, GenreID = genres[a].GenreID });
                 if (b != a)

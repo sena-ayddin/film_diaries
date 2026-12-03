@@ -19,7 +19,9 @@ namespace film_diaries.Controllers
                                 .ToList();
 
             // Sponsor (Öne Çıkan) Film ve Türleri
-            var sponsorMovie = allContents.FirstOrDefault(c => c.ContentAccessType == "Rent")
+            // Sponsor (Öne Çıkan) Film ve Türleri
+            var sponsorMovie = allContents.FirstOrDefault(c => c.ContentTitle == "10 Things I Hate About You")
+                               ?? allContents.FirstOrDefault(c => c.ContentAccessType == "Rent")
                                ?? allContents.FirstOrDefault();
             ViewBag.SponsorMovie = sponsorMovie;
 
