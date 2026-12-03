@@ -233,3 +233,15 @@ footer {
         background: #558121;
         color: #ffffff;
     }
+
+/* search bar */
+
+nav .search-input,
+nav .search-input:focus,
+nav .search-input:focus-visible {
+    outline: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    -webkit-appearance: none;
+}

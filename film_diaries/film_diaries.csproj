@@ -295,6 +295,7 @@
     <Content Include="Views\AdminNotification\_EditNotification.cshtml" />
     <Content Include="Views\AdminNotification\_NotificationFields.cshtml" />
     <Content Include="Views\AdminNotification\_NotificationRows.cshtml" />
+    <Content Include="Views\Home\Search.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

@@ -17,9 +17,9 @@
     <nav>
         <div class="nav-left">
             <a href="@Url.Action("Index", "Home")" class="logo">FilmDiaries</a>
-            <form>
+            <form action="@Url.Action("Search", "Home")" method="get">
                 <div class="search">
-                    <input class="search-input" type="search" placeholder="click to search...">
+                    <input class="search-input" type="search" name="query" value="@Request.QueryString["query"]" placeholder="click to search..." autocomplete="off" style="outline: none; box-shadow: none;">
                     <span class="search-icon material-symbols-outlined">search</span>
                 </div>
             </form>

@@ -1,0 +1,35 @@
+﻿@using film_diaries.Models
+@model IEnumerable<Content>
+
+@{
+    ViewBag.Title = "Search Results - FilmDiaries";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/Content/css/user_home.css" />
+}
+
+<main style="min-height: 75vh; padding-top: 30px; height: auto;">
+    @if (string.IsNullOrWhiteSpace(ViewBag.SearchQuery as string))
+    {
+        <p>Please enter a movie, series, or studio name to search.</p>
+    }
+    else if (!Model.Any())
+    {
+        <p>No results found for <strong>"@ViewBag.SearchQuery"</strong>.</p>
+    }
+    else
+    {
+        <p>Search results for <strong>"@ViewBag.SearchQuery"</strong> (@Model.Count() found)</p>
+        <div class="wrapper" style="flex-wrap: wrap;">
+            @foreach (var item in Model)
+            {
+                <div class="wrapper-item" style="margin-bottom: 25px;">
+                    <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                        <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                    </a>
+                </div>
+            }
+        </div>
+    }
+</main>
