@@ -38,6 +38,7 @@
                 <span class="profile-icon material-symbols-outlined">account_circle</span>
                 <!-- Açılır Menü (Popup) -->
                 <div class="profile-popup" id="profilePopup">
+
                     @if (User.Identity.IsAuthenticated || Session["UserID"] != null)
                     {
                         <div class="popup-header">
@@ -59,6 +60,7 @@
                             <li><a href="@Url.Action("Register", "Account")">Sign in</a></li>
                         </ul>
                     }
+
                 </div>
             </div>
         </div>

@@ -1,0 +1,50 @@
+﻿@model film_diaries.ViewModels.LoginViewModel
+
+@{
+    ViewBag.Title = "Sign In - FilmDiaries";
+}
+
+@section Styles {
+    <link href="~/Content/css/user_login.css" rel="stylesheet" />
+}
+
+<main class="account-page">
+    <div class="account-box">
+        <h1 class="account-title">Sign In</h1>
+        <p class="account-subtitle">Welcome back! Sign in to continue watching.</p>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="account-alert">@ViewBag.Error</div>
+        }
+
+        @using (Html.BeginForm("Login", "Account", new { returnUrl = ViewBag.ReturnUrl }, FormMethod.Post, new { @class = "account-form", autocomplete = "off" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "account-alert" })
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Email)
+                @Html.TextBoxFor(m => m.Email, new { @class = "form-input", placeholder = "example@mail.com" })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-error" })
+            </div>
+
+            <div class="form-group">
+                @Html.LabelFor(m => m.Password)
+                @Html.PasswordFor(m => m.Password, new { @class = "form-input", placeholder = "Your password" })
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "field-error" })
+            </div>
+
+            <div class="form-check">
+                @Html.CheckBoxFor(m => m.RememberMe)
+                @Html.LabelFor(m => m.RememberMe)
+            </div>
+
+            <button type="submit" class="account-btn">Sign In</button>
+
+            <p class="account-switch">
+                New to FilmDiaries? @Html.ActionLink("Sign Up", "Register", "Account")
+            </p>
+        }
+    </div>
+</main>
