@@ -18,6 +18,14 @@ namespace film_diaries.Controllers
             return View();
         }
 
+        public ActionResult Subscription()
+        {
+            var sampleSub = db.Subscriptions.FirstOrDefault();
+            ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
+
+            return View();
+        }
+
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
@@ -115,14 +123,58 @@ namespace film_diaries.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpPost]
-        [ValidateAntiForgeryToken]
         public ActionResult Logout()
         {
             FormsAuthentication.SignOut();
             Session.Clear();
             Session.Abandon();
             return RedirectToAction("Index", "Home");
+        }
+
+        [HttpGet]
+        public ActionResult ForgotPassword()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ForgotPassword(string email)
+        {
+            if (!string.IsNullOrEmpty(email))
+            {
+                var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
+                if (user != null)
+                {
+                    var rng = new Random();
+                    string randomPassword = rng.Next(100000, 999999).ToString();
+
+                    user.UserPasswordHash = randomPassword;
+
+                    db.SaveChanges();
+                }
+            }
+
+            return View();
+        }
+
+        [HttpGet]
+        public ActionResult ForgotPasswordResetCode(string email, string resetCode)
+        {
+            if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(resetCode))
+            {
+                var user = db.Users.FirstOrDefault(u =>
+                    u.UserEmail == email &&
+                    u.UserPasswordHash != null &&
+                    u.UserPasswordHash.Contains(resetCode));
+
+                if (user != null)
+                {
+                    return View(user);
+                }
+            }
+
+            return View();
         }
 
         private void SignIn(string name, string role, long id, bool rememberMe)

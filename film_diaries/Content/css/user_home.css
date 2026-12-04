@@ -14,7 +14,7 @@
 
 .sponsor-movie h1 {
     font-size: 80px;
-    font-family: "Anton",sans-serif;
+    font-family: "Anton", sans-serif;
     text-align: center;
     font-weight: normal;
     line-height: 80px;
@@ -22,7 +22,7 @@
 }
 
 .sponsor-movie h6 {
-    font-family: "Antonio",sans-serif;
+    font-family: "Antonio", sans-serif;
     font-size: 20px;
     text-align: center;
     font-weight: normal;
@@ -30,7 +30,7 @@
 }
 
 .movie-info p {
-    font-family: "Antonio",sans-serif;
+    font-family: "Antonio", sans-serif;
     font-size: 20px;
 }
 
@@ -78,24 +78,24 @@
 }
 
 .sponsor-purchase-options h6 {
-    font-family: "Lexend",sans-serif;
+    font-family: "Lexend", sans-serif;
     font-size: 15px;
     color: #1A1A1A;
     margin-left: 10px;
 }
 
-.sponsor-purchase-options h7 {
-    font-family: "Lexend",sans-serif;
+.sponsor-purchase-options .price-text {
+    font-family: "Lexend", sans-serif;
     font-size: 12px;
     color: #1A1A1A;
     margin-left: 10px;
 }
 
 .sponsor-purchase-options p {
-    font-family: "Lexend",sans-serif;
+    font-family: "Lexend", sans-serif;
     font-size: 10px;
     color: #1A1A1A;
-    opacity: 50%;
+    opacity: 0.5;
     margin-left: 10px;
 }
 
@@ -105,7 +105,8 @@
 /* main ------------------------------------------------------------------------------ */
 
 main {
-    height: 1520px;
+    height: auto;
+    padding-bottom: 60px;
 }
 
     main p {
@@ -125,6 +126,7 @@ main {
     margin-right: 40px;
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden; /* Kutu içi hafif dikey oynamayı keser */
     margin-top: 17px;
     gap: 33px;
 }
@@ -137,6 +139,7 @@ main {
 .wrapper-item {
     line-height: 0px;
     width: auto !important;
+    flex-shrink: 0; /* Kartların yatay satırda ezilmesini engeller */
 }
 
 .item1-img {

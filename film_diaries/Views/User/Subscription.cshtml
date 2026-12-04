@@ -1,0 +1,17 @@
+@{
+    ViewBag.Title = "Subscription";
+    var monthlyPrice = ViewBag.MonthlyPrice ?? 99.90m;
+}
+
+<h2 class="page-title">Subscription</h2>
+
+<div class="subscription-box">
+    <p><strong>Pay once, watch limitless</strong></p>
+    <p>*All contents available</p>
+
+    <div class="price-tag">
+        <span class="currency">₺</span> @monthlyPrice.ToString("0.00") / Month
+    </div>
+
+    <a href="@Url.Action("Register", "Account")" class="cancel-sub-btn">Cancel Subscription</a>
+</div>

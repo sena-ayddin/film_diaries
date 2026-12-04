@@ -37,3 +37,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
     animTargets.forEach(el => observer.observe(el));
 });
+// .wrapper satırlarında mouse wheel ile yatay kaydırma ve odak/dikey oynama düzeni
+document.addEventListener("DOMContentLoaded", () => {
+    const scrollSpeed = 2; // Kaydırma hızını ayarlamak için çarpan
+
+    document.querySelectorAll(".wrapper").forEach((row) => {
+        row.addEventListener(
+            "wheel",
+            (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    const atStart = row.scrollLeft <= 0 && e.deltaY < 0;
+                    const atEnd =
+                        Math.ceil(row.scrollLeft + row.clientWidth) >= row.scrollWidth &&
+                        e.deltaY > 0;
+
+                    if (!atStart && !atEnd) {
+                        e.preventDefault();
+                        row.scrollLeft += e.deltaY;
+                    }
+                }
+            },
+            { passive: false }
+        );
+
+        row.addEventListener("mousedown", (e) => {
+            // Doğrudan bir link/buton/kart tıklanmıyorsa odaklanmayı satırda tutma
+            if (!e.target.closest("a, button, .wrapper-item")) {
+                e.preventDefault();
+                if (document.activeElement && document.activeElement !== document.body) {
+                    document.activeElement.blur();
+                }
+            }
+        });
+    });
+});

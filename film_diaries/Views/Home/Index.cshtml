@@ -3,12 +3,17 @@
 
 @{
     ViewBag.Title = "Home - FilmDiaries";
+    bool isLoggedIn = ViewBag.IsLoggedIn != null && (bool)ViewBag.IsLoggedIn;
     var sponsor = ViewBag.SponsorMovie as Content;
     var continueWatching = ViewBag.ContinueWatching as List<Content>;
     var justForYou = ViewBag.JustForYou as List<Content>;
     var referenceContent = ViewBag.ReferenceContent as Content;
     var similarContents = ViewBag.SimilarContents as List<Content>;
+    var newReleases = ViewBag.NewReleases as List<Content>;
     var topRated = ViewBag.TopRated as List<Content>;
+    var genres = ViewBag.Genres as List<Genre>;
+    var contentGenres = ViewBag.ContentGenres as List<ContentGenre>;
+    string placeholderPoster = Url.Content("~/Content/images/placeholder.png");
 }
 
 @section Styles {
@@ -34,14 +39,14 @@
                 <div class="sponsor-one-time">
                     <h6>One Time Purchase</h6>
                     <p>Pay once to rent Premium Movies only.</p>
-                    <h7>@sponsor.ContentPrice.ToString("0.00")₺ one time.</h7>
+                    <span class="price-text">@sponsor.ContentPrice.ToString("0.00")₺ one time.</span>
                 </div>
             </a>
             <a href="@Url.Action("Register", "Account")" style="text-decoration:none;">
                 <div class="sponsor-join">
                     <h6>Join us</h6>
                     <p>Unlimited access to every premium movie. Cancel any time.</p>
-                    <h7>@(((decimal)ViewBag.MonthlyPrice).ToString("0.00"))₺ per month</h7>
+                    <span class="price-text">@(((decimal)ViewBag.MonthlyPrice).ToString("0.00"))₺ per month</span>
                 </div>
             </a>
         </div>
@@ -49,45 +54,62 @@
 }
 
 <main>
-    @if (continueWatching != null && continueWatching.Any())
+    @if (isLoggedIn)
     {
-        <p>We are still right where you left us...</p>
-        <div class="wrapper">
-            @foreach (var item in continueWatching)
-            {
-                <div class="wrapper-item">
-                    <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item1-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
-                    </a>
-                </div>
-            }
-        </div>
-    }
+        if (continueWatching != null && continueWatching.Any())
+        {
+            <p>We are still right where you left us...</p>
+            <div class="wrapper">
+                @foreach (var item in continueWatching)
+                {
+                    <div class="wrapper-item">
+                        <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                            <img class="item1-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        </a>
+                    </div>
+                }
+            </div>
+        }
 
-    @if (justForYou != null && justForYou.Any())
-    {
-        <p>Just for you</p>
-        <div class="wrapper">
-            @foreach (var item in justForYou)
-            {
-                <div class="wrapper-item">
-                    <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
-                    </a>
-                </div>
-            }
-        </div>
-    }
+        if (justForYou != null && justForYou.Any())
+        {
+            <p>Just for you</p>
+            <div class="wrapper">
+                @foreach (var item in justForYou)
+                {
+                    <div class="wrapper-item">
+                        <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                            <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        </a>
+                    </div>
+                }
+            </div>
+        }
 
-    @if (referenceContent != null && similarContents != null && similarContents.Any())
+        if (referenceContent != null && similarContents != null && similarContents.Any())
+        {
+            <p>Since you liked <strong>@referenceContent.ContentTitle</strong> we think you should check these out!</p>
+            <div class="wrapper">
+                @foreach (var item in similarContents)
+                {
+                    <div class="wrapper-item">
+                        <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                            <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        </a>
+                    </div>
+                }
+            </div>
+        }
+    }
+    else if (newReleases != null && newReleases.Any())
     {
-        <p>Since you liked <strong>@referenceContent.ContentTitle</strong> we think you should check these out!</p>
+        <p>New Releases</p>
         <div class="wrapper">
-            @foreach (var item in similarContents)
+            @foreach (var item in newReleases)
             {
                 <div class="wrapper-item">
                     <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                     </a>
                 </div>
             }
@@ -102,10 +124,38 @@
             {
                 <div class="wrapper-item">
                     <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item3-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        <img class="item3-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                     </a>
                 </div>
             }
         </div>
+    }
+
+    @if (genres != null && contentGenres != null)
+    {
+        foreach (var genre in genres)
+        {
+            var genreContentIds = contentGenres
+                                  .Where(cg => cg.GenreID == genre.GenreID)
+                                  .Select(cg => cg.ContentID)
+                                  .ToList();
+
+            var genreContents = Model.Where(c => genreContentIds.Contains(c.ContentID)).ToList();
+
+            if (genreContents.Any())
+            {
+                <p>@genre.GenreName</p>
+                <div class="wrapper">
+                    @foreach (var item in genreContents)
+                    {
+                        <div class="wrapper-item">
+                            <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                                <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        }
     }
 </main>

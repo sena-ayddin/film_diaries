@@ -7,3 +7,413 @@
    Yükleme    : @section Styles { <link href="~/Content/css/user_profile.css" rel="stylesheet" /> }
    Not        : common.css (reset, body) ve user_layout.css (nav, footer, .back-btn) Layout'ta zaten yüklenir; buraya sadece bu sayfaya özel stiller yazılır.
    ========================================================== */
+
+
+/* =========================================
+   MAIN LAYOUT
+   ========================================= */
+
+.page-container {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 52px;
+    padding: 47px 4.5%;
+    max-width: 1600px;
+    margin: auto;
+}
+
+/* =========================================
+   SIDEBAR
+   ========================================= */
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 27px;
+    padding-top: 12px;
+}
+
+    .sidebar a {
+        text-decoration: none;
+        color: var(--text-color);
+        font-size: 19px;
+        padding: 4px 9px;
+        width: fit-content;
+        transition: 0.3s;
+    }
+
+        .sidebar a:hover {
+            color: #c6a9ba;
+        }
+
+        .sidebar a.active {
+            background-color: #54203d;
+            border-radius: 14px;
+            width: 179px;
+        }
+
+/* =========================================
+   CONTENT
+   ========================================= */
+
+.main-content {
+    width: 100%;
+    min-width: 0;
+}
+
+.section-title {
+    font-size: 34px;
+    font-weight: 400;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   SUBSCRIPTION CARD
+   ========================================= */
+
+.subscription-card {
+    background-color: var(--card-background);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 32px;
+    min-height: 195px;
+}
+
+.card-top-border {
+    height: 20px;
+    background-color: var(--accent-green);
+}
+
+.subscription-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px;
+}
+
+.subscription-details {
+    background-color: var(--light-gray);
+    border-radius: 14px;
+    min-height: 128px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    gap: 12px;
+}
+
+    .subscription-details p {
+        color: #deded8;
+        font-size: 18px;
+        line-height: 2.7;
+    }
+
+.subscription-images {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+    .subscription-images img {
+        width: 69px;
+        height: 95px;
+        object-fit: cover;
+        border-radius: 15px;
+    }
+
+.subscription-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 230px;
+}
+
+.subscription-price,
+.cancel-button {
+    background-color: var(--burgundy-light);
+    color: #d2a6bd;
+    border: none;
+    border-radius: 15px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 17px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.3s;
+}
+
+    .cancel-button:hover {
+        background-color: #9a2868;
+    }
+
+/* =========================================
+   PAYMENT INFORMATION
+   ========================================= */
+
+.payment-card {
+    background-color: var(--card-background);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.payment-content {
+    padding: 12px 30px 22px;
+}
+
+    .payment-content h3 {
+        font-size: 18px;
+        font-weight: 400;
+        margin: 0 0 20px;
+    }
+
+    .payment-content p {
+        color: var(--muted-color);
+        font-size: 17px;
+        margin-bottom: 26px;
+    }
+
+.payment-divider {
+    height: 1px;
+    width: 100%;
+    background-color: #999a92;
+    margin: 23px 0 18px;
+}
+
+/* =========================================
+   SAVED BANK CARDS
+   ========================================= */
+
+.saved-cards {
+    width: 490px;
+    max-width: 100%;
+    margin-left: 7px;
+}
+
+.bank-card {
+    overflow: hidden;
+    border-radius: 13px;
+    margin-bottom: 7px;
+}
+
+.bank-name {
+    background-color: #52243c;
+    padding: 9px 12px;
+    font-size: 17px;
+}
+
+.card-number {
+    background-color: var(--burgundy);
+    padding: 8px 12px;
+    font-size: 17px;
+}
+
+/* =========================================
+   ADD NEW CARD FORM
+   ========================================= */
+
+.add-card-form {
+    width: 490px;
+    max-width: 100%;
+    margin-left: 7px;
+    background-color: #52243c;
+    border-radius: 13px;
+    overflow: hidden;
+}
+
+.add-card-title {
+    font-size: 17px;
+    padding: 9px 12px;
+}
+
+.add-card-form input,
+.add-card-form select {
+    background-color: var(--burgundy);
+    border: none;
+    outline: none;
+    color: white;
+    font-family: inherit;
+    font-size: 16px;
+    padding: 9px 11px;
+    width: 100%;
+    min-width: 0;
+}
+
+    .add-card-form input::placeholder {
+        color: white;
+    }
+
+    .add-card-form input:focus,
+    .add-card-form select:focus {
+        background-color: #812653;
+    }
+
+.expiration-row {
+    display: flex;
+    width: 100%;
+}
+
+    .expiration-row select,
+    .expiration-row input {
+        flex: 1;
+        border-radius: 10px;
+        font-size: 11px;
+        text-align: center;
+        padding: 12px 4px;
+    }
+
+.add-card-form .phone-input {
+    border-radius: 0 0 10px 10px;
+}
+
+/* =========================================
+   SAVE CHANGES BUTTON
+   ========================================= */
+
+.save-container {
+    display: flex;
+    justify-content: flex-end;
+    margin: 28px 17px 0 0;
+}
+
+.save-button {
+    width: 245px;
+    padding: 6px 15px;
+    border: none;
+    border-radius: 20px;
+    background-color: var(--burgundy-light);
+    color: #d2a6bd;
+    font-family: inherit;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+    .save-button:hover {
+        background-color: #9a2868;
+        color: white;
+    }
+
+/* =========================================
+   RESPONSIVE DESIGN
+   ========================================= */
+
+@media (max-width: 1000px) {
+    .page-container {
+        grid-template-columns: 200px 1fr;
+        gap: 25px;
+    }
+
+    nav {
+        gap: 20px;
+    }
+
+    .search-bar {
+        width: 220px;
+    }
+
+    .subscription-content {
+        flex-wrap: wrap;
+    }
+
+    .subscription-details {
+        width: 100%;
+    }
+
+    .subscription-actions {
+        width: 100%;
+        flex-direction: row;
+    }
+
+        .subscription-actions button {
+            flex: 1;
+        }
+}
+
+@media (max-width: 700px) {
+    header {
+        height: auto;
+        padding: 18px;
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .logo {
+        font-size: 19px;
+    }
+
+    .search-bar {
+        order: 3;
+        width: 100%;
+    }
+
+    nav {
+        order: 4;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+        nav a {
+            font-size: 12px;
+        }
+
+    .page-container {
+        display: flex;
+        flex-direction: column;
+        padding: 25px 18px;
+        gap: 30px;
+    }
+
+    .sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 0;
+    }
+
+        .sidebar a {
+            font-size: 14px;
+        }
+
+    .section-title {
+        font-size: 27px;
+    }
+
+    .subscription-details {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+        .subscription-details p {
+            font-size: 14px;
+        }
+
+    .subscription-images img {
+        width: 55px;
+        height: 75px;
+    }
+
+    .subscription-actions {
+        flex-direction: column;
+    }
+
+    .payment-content {
+        padding: 15px;
+    }
+
+    .saved-cards,
+    .add-card-form {
+        margin-left: 0;
+    }
+
+    .save-container {
+        margin-right: 0;
+    }
+
+    .save-button {
+        width: 100%;
+    }
+}

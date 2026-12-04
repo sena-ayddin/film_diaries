@@ -1,0 +1,76 @@
+/* user_subscription.css - Subscription Page */
+
+.page-title {
+    font-family: 'Michroma', sans-serif;
+    font-size: 48px;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.subscription-box {
+    background-color: #2E3A2D;
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 20px;
+}
+
+.subscription-box p {
+    color: #a4b09d;
+    font-size: 16px;
+    margin-bottom: 8px;
+}
+
+.price-tag {
+    background-color: #558121;
+    border-radius: 10px;
+    padding: 15px 25px;
+    display: inline-block;
+    margin: 20px 0;
+}
+
+.price-tag .currency {
+    font-size: 18px;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.cancel-sub-btn {
+    background-color: #9a2263;
+    color: #ffffff;
+    padding: 12px 30px;
+    border-radius: 50px;
+    text-decoration: none;
+    font-size: 14px;
+    display: inline-block;
+    margin-top: 15px;
+}
+
+/* Account Quick Links Section */
+.quick-links-section {
+    background-color: #2E3A2D;
+    border-radius: 15px;
+    padding: 30px;
+    margin-top: 40px;
+}
+
+.quick-links-section .section-title {
+    color: #ffffff;
+    font-family: 'Michroma', sans-serif;
+    font-size: 28px;
+    margin-bottom: 25px;
+}
+
+.quick-links-section a {
+    display: block;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+.quick-links-section a:hover {
+    background-color: rgba(85, 129, 33, 0.1);
+    padding-left: 15px;
+    transition: all 0.3s;
+}

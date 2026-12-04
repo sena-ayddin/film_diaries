@@ -38,15 +38,16 @@ Property names are exactly the field names in the Task 1 analysis report.
 | `User` | User | `UserID` (long) | `UserName`, `UserEmail`, `UserPasswordHash`, `CreatedAt` |
 | `Admin` | Admin | `AdminID` (int) | `AdminName`, `AdminEmail`, `AdminPasswordHash` |
 | `Genre` | Genre | `GenreID` (int) | `GenreName`, `GenreDescription` |
-| `Content` | Content | `ContentID` (long) | `ContentTitle`, `ContentDuration`, `ContentDescription`, `ContentType`, `ContentAccessType`, `ContentReleaseDate`, `PosterURL`, `MediaURL` |
+| `Content` | Content | `ContentID` (long) | `ContentTitle`, `ContentDuration`, `ContentDescription`, `ContentType`, `ContentAccessType`, `ContentReleaseDate`, `PosterURL`, `MediaURL`, `StudioName`, `ContentPrice` |
 | `ContentGenre` | ContentGenre | `ContentID` + `GenreID` | composite key |
+| `Episode` | Episode | `EpisodeID` (int) | FK `ContentID`, `SeasonNumber`, `EpisodeNumber` |
 | `WatchList` | WatchList | `WatchListID` (int) | FK `UserID` |
 | `WatchListItem` | WatchListItems | `WatchListID` + `ContentID` | composite key, `AddedAt` |
 | `WatchHistory` | WatchHistory | `WatchHistoryID` (int) | FK `UserID` |
 | `WatchHistoryItem` | WatchHistoryItems | `WatchHistoryID` + `ContentID` | composite key, `Completed`, `LastWatchedAt`, `StoppedAt`, `SeasonNumber`, `EpisodeNumber` |
 | `Subscription` | Subscription | `SubscriptionID` (int) | FK `UserID`, `StartAt`, `EndAt`, `CancelledAt`, `MonthlyFee`, `Status` |
 | `Purchase` | Purchase | `PurchaseID` (int) | FK `UserID`, `ContentID`, `PurchaseDate`, `PurchasePrice` |
-| `Notification` | Notifications | `NotificationID` (int) | FK `AdminID`, `Title`, `Message`, `SendAt` |
+| `Notification` | Notifications | `NotificationID` (int) | FK `AdminID`, `Title`, `Message`, `SendAt`, `Audience` |
 | `UserNotification` | UserNotification | `NotificationID` + `UserID` | composite key, `IsRead`, `ReadAt` |
 
 Rules:
