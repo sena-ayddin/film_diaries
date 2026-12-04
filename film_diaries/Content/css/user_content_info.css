@@ -1,9 +1,331 @@
 /* ==========================================================
    user_content_info.css
-   Sayfa      : Content Info (film/dizi detay sayfası)
-   View       : Views/Content/Info.cshtml (önerilen)
-   Controller : ContentController (önerilen)
-   Sorumlu    : İdil
-   Yükleme    : @section Styles { <link href="~/Content/css/user_content_info.css" rel="stylesheet" /> }
-   Not        : common.css (reset, body) ve user_layout.css (nav, footer, .back-btn) Layout'ta zaten yüklenir; buraya sadece bu sayfaya özel stiller yazılır.
+   Sayfa : Content Info (film ve dizi detay sayfasi)
+   View  : Views/Home/Details.cshtml
+   common.css ve user_layout.css Layout'ta zaten yuklenir.
    ========================================================== */
+
+.details-page {
+    padding-bottom: 80px;
+}
+
+/* hero afis -------------------------------------------------- */
+.details-hero {
+    position: relative;
+    height: 340px;
+    overflow: hidden;
+    background-color: #2a2a2a;
+}
+
+    .details-hero img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 30%;
+    }
+
+    .details-hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to bottom, rgba(26, 26, 26, 0) 55%, #1A1A1A 100%);
+        pointer-events: none;
+    }
+
+.details-body {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+.details-flash {
+    margin-top: 24px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background-color: #558121;
+    color: #F5F0E8;
+    font-size: 14px;
+}
+
+/* baslik ve bilgi alani -------------------------------------------------- */
+.details-top {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 40px;
+    margin-top: 30px;
+}
+
+.details-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.details-title {
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.details-listform {
+    margin: 0;
+}
+
+.details-listbtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 2px solid #558121;
+    border-radius: 50px;
+    background: transparent;
+    color: #F5F0E8;
+    font-family: "Lexend", sans-serif;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+    .details-listbtn .material-symbols-outlined {
+        font-size: 20px;
+    }
+
+    .details-listbtn:hover,
+    .details-listbtn.in-list {
+        background-color: #558121;
+        color: #ffffff;
+    }
+
+        .details-listbtn.in-list .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1;
+        }
+
+.details-about-title {
+    margin-top: 24px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.details-about {
+    margin-top: 10px;
+    max-width: 720px;
+    font-size: 15px;
+    line-height: 1.7;
+    opacity: .9;
+}
+
+.details-info-line {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.details-info-value {
+    font-weight: 400;
+}
+
+.details-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.details-chip {
+    padding: 5px 14px;
+    border-radius: 50px;
+    background-color: rgba(245, 240, 232, 0.12);
+    font-size: 12px;
+}
+
+/* alt bolum -------------------------------------------------- */
+.details-lower {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 40px;
+    margin-top: 50px;
+    align-items: start;
+}
+
+.details-panel {
+    padding: 24px 26px;
+    border-radius: 26px;
+    background-color: #3b3b39;
+}
+
+.details-panel-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 14px;
+}
+
+.details-list {
+    list-style: none;
+}
+
+    .details-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(245, 240, 232, 0.12);
+        font-size: 14px;
+    }
+
+        .details-list li:last-child {
+            border-bottom: none;
+        }
+
+        .details-list li span:last-child {
+            opacity: .75;
+        }
+
+/* erisim paneli -------------------------------------------------- */
+.unlock-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.unlock-sub {
+    margin-top: 6px;
+    font-size: 12px;
+    opacity: .75;
+}
+
+.unlock-card {
+    margin-top: 16px;
+    padding: 16px 18px;
+    border-radius: 16px;
+}
+
+    .unlock-card h4 {
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .unlock-card p {
+        margin-top: 4px;
+        font-size: 11px;
+        opacity: .75;
+    }
+
+.unlock-sub-card {
+    background-color: #558121;
+    color: #F5F0E8;
+}
+
+.unlock-once-card {
+    background-color: #F5F0E8;
+    color: #1A1A1A;
+}
+
+.unlock-price {
+    display: block;
+    margin: 8px 0 12px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.unlock-btn {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 50px;
+    font-family: "Lexend", sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform .2s, opacity .2s;
+}
+
+    .unlock-btn:hover {
+        transform: translateY(-2px);
+        opacity: .92;
+    }
+
+.unlock-btn-light {
+    background-color: #F5F0E8;
+    color: #1A1A1A;
+}
+
+.unlock-btn-green {
+    background-color: #558121;
+    color: #F5F0E8;
+}
+
+.unlock-note {
+    margin-top: 16px;
+    font-size: 10px;
+    line-height: 1.5;
+    opacity: .6;
+}
+
+/* onerilenler -------------------------------------------------- */
+.details-rec {
+    margin-top: 60px;
+    padding: 24px 26px 28px;
+    border-radius: 26px;
+    background-color: #3b3b39;
+}
+
+.details-rec-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.details-rec-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+}
+
+.details-rec-card {
+    display: block;
+    aspect-ratio: 3 / 4;
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: #F5F0E8;
+}
+
+    .details-rec-card img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .3s;
+    }
+
+    .details-rec-card:hover img {
+        transform: scale(1.06);
+    }
+
+/* responsive -------------------------------------------------- */
+@media (max-width: 900px) {
+    .details-top,
+    .details-lower {
+        grid-template-columns: 1fr;
+    }
+
+    .details-body {
+        padding: 0 20px;
+    }
+
+    .details-title {
+        font-size: 32px;
+    }
+
+    .details-hero {
+        height: 220px;
+    }
+
+    .details-rec-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
