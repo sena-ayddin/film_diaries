@@ -41,9 +41,28 @@
                     </div>
                     <div class="popup-divider"></div>
                     <ul class="popup-menu">
-                        <li><a href="@Url.Action("MyList", "User")">My List</a></li>
-                        <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
-                        <li><a href="@Url.Action("Settings", "User")">Settings</a></li>
+                        @if (Request.IsAuthenticated)
+                        {
+                            <li><a href="@Url.Action("MyList", "User")">My List</a></li>
+                            <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
+                            <li><a href="@Url.Action("Settings", "User")">Settings</a></li>
+                            if (User.IsInRole("Admin"))
+                            {
+                                <li><a href="@Url.Action("Index", "AdminDashboard")">Admin Dashboard</a></li>
+                            }
+                            <li>
+                                @using (Html.BeginForm("Logout", "Account", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <a href="#" onclick="this.closest('form').submit(); return false;">Sign Out</a>
+                                }
+                            </li>
+                        }
+                        else
+                        {
+                            <li><a href="@Url.Action("Login", "Account")">Sign In</a></li>
+                            <li><a href="@Url.Action("Register", "Account")">Sign Up</a></li>
+                        }
                     </ul>
                 </div>
             </div>
