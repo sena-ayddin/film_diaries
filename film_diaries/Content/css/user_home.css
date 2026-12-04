@@ -126,6 +126,7 @@ main {
     margin-right: 40px;
     display: flex;
     overflow-x: auto;
+    overflow-y: hidden; /* Kutu içi hafif dikey oynamayı keser */
     margin-top: 17px;
     gap: 33px;
 }
@@ -138,6 +139,7 @@ main {
 .wrapper-item {
     line-height: 0px;
     width: auto !important;
+    flex-shrink: 0; /* Kartların yatay satırda ezilmesini engeller */
 }
 
 .item1-img {
