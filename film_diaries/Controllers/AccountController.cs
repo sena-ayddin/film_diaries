@@ -1,6 +1,7 @@
-﻿using film_diaries.Models;
+﻿using System;
 using System.Linq;
 using System.Web.Mvc;
+using film_diaries.Models;
 
 namespace film_diaries.Controllers
 {
@@ -23,26 +24,13 @@ namespace film_diaries.Controllers
         }
 
         [HttpGet]
-        public ActionResult ForgotPassword(string email)
+        public ActionResult ForgotPassword()
         {
-            if (!string.IsNullOrEmpty(email))
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
-                if (user != null)
-                {
-                    // Create a temporary password and assign to the user
-                    string randomPassword = System.Web.Security.Random.Shared();
-
-                    // In real application, you would use your own method like PasswordHasher here
-                    db.Users.Update(user);
-                    db.SaveChanges();
-                }
-            }
-
             return View();
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(string email)
         {
             if (!string.IsNullOrEmpty(email))
@@ -50,11 +38,12 @@ namespace film_diaries.Controllers
                 var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
                 if (user != null)
                 {
-                    // Create a temporary password and assign to the user
-                    string randomPassword = System.Web.Security.Random.Shared();
+                    var rng = new Random();
+                    string randomPassword = rng.Next(100000, 999999).ToString();
 
-                    // In real application, you would use your own method like PasswordHasher here
-                    db.Users.Update(user);
+                    // Replace this with your password hashing / reset-code logic
+                    user.UserPasswordHash = randomPassword;
+
                     db.SaveChanges();
                 }
             }
@@ -62,11 +51,16 @@ namespace film_diaries.Controllers
             return View();
         }
 
-        public ActionResult ForgotPasswordResetCode(string resetCode)
+        [HttpGet]
+        public ActionResult ForgotPasswordResetCode(string email, string resetCode)
         {
-            if (!string.IsNullOrEmpty(resetCode))
+            if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(resetCode))
             {
-                var user = db.Users.FirstOrDefault(u => u.UserEmail == email && u.UserPasswordHash.Contains(resetCode));
+                var user = db.Users.FirstOrDefault(u =>
+                    u.UserEmail == email &&
+                    u.UserPasswordHash != null &&
+                    u.UserPasswordHash.Contains(resetCode));
+
                 if (user != null)
                 {
                     return View(user);
@@ -74,6 +68,15 @@ namespace film_diaries.Controllers
             }
 
             return View();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                db.Dispose();
+            }
+            base.Dispose(disposing);
         }
     }
 }
