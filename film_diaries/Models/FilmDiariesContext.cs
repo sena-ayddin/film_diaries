@@ -18,7 +18,6 @@ namespace film_diaries.Models
         public FilmDiariesContext() : base("FilmDiariesContext") { }
 
         public DbSet<User> Users { get; set; }
-        public DbSet<Admin> Admins { get; set; }
         public DbSet<Genre> Genres { get; set; }
         public DbSet<Content> Contents { get; set; }
         public DbSet<ContentGenre> ContentGenres { get; set; }
