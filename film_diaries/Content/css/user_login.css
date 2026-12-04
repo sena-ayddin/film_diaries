@@ -314,7 +314,9 @@
         height: 300px;
     }
 
-    .login-shape {
+    .login-shape-blue,
+    .login-shape-purple,
+    .login-shape-beige {
         height: 220px;
     }
 }
@@ -339,8 +341,13 @@
     }
 
     .login-shape {
-        height: 170px;
         border-radius: 20px;
+    }
+
+    .login-shape-blue,
+    .login-shape-purple,
+    .login-shape-beige {
+        height: 170px;
     }
 
     .login-left h1 {
@@ -378,8 +385,13 @@
     }
 
     .login-shape {
-        height: 135px;
         border-radius: 16px;
+    }
+
+    .login-shape-blue,
+    .login-shape-purple,
+    .login-shape-beige {
+        height: 135px;
     }
 
     .login-left h1 {
