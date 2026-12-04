@@ -1,7 +1,47 @@
-﻿
+﻿@using film_diaries.Models
+@model List<Content>
+
 @{
-    ViewBag.Title = "MyList";
+    ViewBag.Title = "My List - FilmDiaries";
 }
 
-<h2>MyList</h2>
+@section Styles {
+    <link href="~/Content/css/user_watchlist.css" rel="stylesheet" />
+    <link href="~/Content/css/user_pages.css" rel="stylesheet" />
+}
 
+<div class="page-head">
+    <h1 class="page-heading">My List</h1>
+    <p class="page-sub">@Model.Count title@(Model.Count == 1 ? "" : "s") saved to watch later</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="page-empty">
+        Your list is empty. Open a movie or series and press "Add to My List".
+    </p>
+}
+else
+{
+    <div class="movie-grid">
+        @foreach (var c in Model)
+        {
+            <div class="movie-card">
+                <div class="poster">
+                    <a href="@Url.Action("Details", "Home", new { id = c.ContentID })">
+                        <img src="@Url.Content(c.PosterURL)" alt="@c.ContentTitle" />
+                    </a>
+                    @using (Html.BeginForm("RemoveFromList", "User", new { id = c.ContentID }, FormMethod.Post))
+                    {
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="bookmark bookmark-btn" title="Remove from My List" aria-label="Remove from My List"></button>
+                    }
+                </div>
+                <a class="movie-link" href="@Url.Action("Details", "Home", new { id = c.ContentID })">
+                    <div class="movie-title">@c.ContentTitle</div>
+                    <div class="movie-info">@c.ContentType · @c.ContentReleaseDate.Year</div>
+                </a>
+            </div>
+        }
+    </div>
+}

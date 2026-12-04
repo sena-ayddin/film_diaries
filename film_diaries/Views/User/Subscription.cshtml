@@ -1,17 +1,97 @@
+@using film_diaries.Models
+@using film_diaries.ViewModels
+@model SubscriptionPageViewModel
+
 @{
-    ViewBag.Title = "Subscription";
-    var monthlyPrice = ViewBag.MonthlyPrice ?? 99.90m;
+    ViewBag.Title = "Subscription - FilmDiaries";
 }
 
-<h2 class="page-title">Subscription</h2>
+@section Styles {
+    <link href="~/Content/css/user_settings.css" rel="stylesheet" />
+}
 
-<div class="subscription-box">
-    <p><strong>Pay once, watch limitless</strong></p>
-    <p>*All contents available</p>
+<div class="st-page">
+    @Html.Partial("_SettingsSidebar", "subscription")
 
-    <div class="price-tag">
-        <span class="currency">₺</span> @monthlyPrice.ToString("0.00") / Month
-    </div>
+    <main class="st-main">
+        <h1 class="st-title">Subscription</h1>
 
-    <a href="@Url.Action("Register", "Account")" class="cancel-sub-btn">Cancel Subscription</a>
+        @Html.Partial("_SettingsAlerts")
+
+        <section class="st-card">
+            <div class="st-bar"></div>
+            <div class="st-sub">
+                <div class="st-sub-details">
+                    @if (Model.Active != null)
+                    {
+                        <p><strong>Pay once, watch limitless</strong></p>
+                        <p>All contents available</p>
+                        <p class="st-muted">Started @Model.Active.StartAt.ToString("dd MMM yyyy") · renews @(Model.Active.EndAt.HasValue ? Model.Active.EndAt.Value.ToString("dd MMM yyyy") : "-")</p>
+                    }
+                    else
+                    {
+                        <p><strong>No active subscription</strong></p>
+                        <p class="st-muted">Subscribe to watch every title in the catalog.</p>
+                    }
+                </div>
+
+                <div class="st-sub-posters">
+                    @foreach (var c in Model.Posters)
+                    {
+                        <img src="@Url.Content(c.PosterURL)" alt="@c.ContentTitle" />
+                    }
+                </div>
+
+                <div class="st-sub-actions">
+                    <div class="st-pill">@Model.MonthlyFee.ToString("0.00") ₺ / Month</div>
+                    @if (Model.Active != null)
+                    {
+                        using (Html.BeginForm("CancelSubscription", "User", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="st-pill st-pill-btn">Cancel Subscription</button>
+                        }
+                    }
+                    else
+                    {
+                        using (Html.BeginForm("SubscribeNow", "User", FormMethod.Post))
+                        {
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="st-pill st-pill-btn">Subscribe Now</button>
+                        }
+                    }
+                </div>
+            </div>
+        </section>
+
+        <h1 class="st-title st-gap">Payment Info</h1>
+        <section class="st-card">
+            <div class="st-bar"></div>
+            <div class="st-pay">
+                <p class="st-muted">Payments on FilmDiaries are simulated. No card details are collected or stored.</p>
+                @if (Model.Active != null && Model.Active.EndAt.HasValue)
+                {
+                    <p>Next payment: <strong>@Model.Active.EndAt.Value.ToString("dd MMM yyyy")</strong> · @Model.Active.MonthlyFee.ToString("0.00") ₺</p>
+                }
+                <div class="st-divider"></div>
+                <h3 class="st-subhead">Your purchases</h3>
+                @if (Model.Purchases.Count == 0)
+                {
+                    <p class="st-muted">You have not bought any titles yet.</p>
+                }
+                else
+                {
+                    <ul class="st-purchases">
+                        @foreach (var p in Model.Purchases)
+                        {
+                            <li>
+                                <a href="@Url.Action("Details", "Home", new { id = p.Content.ContentID })">@p.Content.ContentTitle</a>
+                                <span>@p.PurchaseDate.ToString("dd MMM yyyy") · @p.Price.ToString("0.00") ₺</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </section>
+    </main>
 </div>

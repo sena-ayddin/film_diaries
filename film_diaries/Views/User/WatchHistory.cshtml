@@ -1,7 +1,82 @@
-﻿
+﻿@using film_diaries.Models
+@using film_diaries.ViewModels
+@model WatchHistoryPageViewModel
+
 @{
-    ViewBag.Title = "WatchHistory";
+    ViewBag.Title = "Watch History - FilmDiaries";
 }
 
-<h2>WatchHistory</h2>
+@section Styles {
+    <link href="~/Content/css/user_watch_history.css" rel="stylesheet" />
+    <link href="~/Content/css/user_pages.css" rel="stylesheet" />
+}
 
+<div class="history-wrap">
+    <div class="history-layout">
+
+        <div class="history-main">
+            <h1 class="history-title">Watch History</h1>
+            <p class="history-subtitle">Pick up where you left off.</p>
+
+            @if (Model.Rows.Count == 0)
+            {
+                <p class="page-empty">You have not watched anything yet.</p>
+            }
+            else
+            {
+                <div class="history-list">
+                    @foreach (var r in Model.Rows)
+                    {
+                        <div class="history-card">
+                            <img class="history-poster" src="@Url.Content(r.Content.PosterURL)" alt="@r.Content.ContentTitle" />
+                            <div class="history-info">
+                                <h3 class="history-movie-title">@r.Content.ContentTitle</h3>
+                                <div class="history-movie-type">@r.Content.ContentType · last watched @r.LastWatchedAt.ToString("dd MMM yyyy")</div>
+                                <div class="progress-container">
+                                    <div class="progress-bar"><div class="progress-fill" style="width:@(r.Percent)%"></div></div>
+                                    <span class="progress-text">@(r.Completed ? "Watched" : r.Percent + "%")</span>
+                                </div>
+                            </div>
+                            <a class="history-action" href="@Url.Action("Details", "Home", new { id = r.Content.ContentID })">@(r.Completed ? "Watch again" : "Continue")</a>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <aside class="history-sidebar">
+            <div class="notification-panel">
+                <h2 class="notification-title">Notifications</h2>
+                @if (Model.Notifications.Count == 0)
+                {
+                    <p class="notification-description">No notifications yet.</p>
+                }
+                @foreach (var n in Model.Notifications)
+                {
+                    <div class="notification-item">
+                        <div class="notification-dot"></div>
+                        <div class="notification-content">
+                            <h4 class="notification-heading">@n.Title</h4>
+                            <p class="notification-description">@n.Message</p>
+                            <div class="notification-date">@n.SendAt.ToString("dd MMM yyyy")</div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="recommendation-panel">
+                <h2 class="recommendation-title">Recommended</h2>
+                <p class="recommendation-subtitle">You might also like</p>
+                <div class="recommendation-list">
+                    @foreach (var c in Model.Recommended)
+                    {
+                        <a class="recommendation-item" href="@Url.Action("Details", "Home", new { id = c.ContentID })">
+                            <img class="recommendation-poster" src="@Url.Content(c.PosterURL)" alt="@c.ContentTitle" title="@c.ContentTitle" />
+                        </a>
+                    }
+                </div>
+            </div>
+        </aside>
+
+    </div>
+</div>

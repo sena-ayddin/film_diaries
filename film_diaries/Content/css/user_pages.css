@@ -1,0 +1,68 @@
+﻿/* ==========================================================
+   user_pages.css
+   Sayfalar : My List, Watch History (ek stiller), Settings
+   Views    : Views/User/MyList, WatchHistory, Settings
+   Not      : user_watchlist.css ve user_watch_history.css ile birlikte yuklenir.
+   ========================================================== */
+
+.page-head {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 40px 32px 0;
+}
+
+.page-heading,
+.history-title {
+    font-size: 38px;
+    font-weight: 700;
+    color: #f2eee8;
+    margin: 0 0 8px;
+}
+
+.page-sub {
+    color: #898984;
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.page-empty {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 32px;
+    color: #b9b6b1;
+    font-size: 17px;
+}
+
+.history-wrap {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 40px 32px 60px;
+}
+
+/* My List: poster uzerindeki kaldir butonu (bookmark sekli) */
+.movie-link {
+    display: block;
+    text-decoration: none;
+}
+
+.movie-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.bookmark-btn {
+    border: none;
+    padding: 0;
+    background-color: #fff;
+    transition: background-color .2s;
+}
+
+    .bookmark-btn:hover {
+        background-color: #c65b50;
+    }
+
+.movie-card .poster a {
+    display: block;
+    height: 100%;
+}

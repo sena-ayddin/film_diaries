@@ -1,0 +1,47 @@
+﻿@using film_diaries.Models
+@model User
+
+@{
+    ViewBag.Title = "Security - FilmDiaries";
+}
+
+@section Styles {
+    <link href="~/Content/css/user_settings.css" rel="stylesheet" />
+}
+
+<div class="st-page">
+    @Html.Partial("_SettingsSidebar", "security")
+
+    <main class="st-main">
+        @Html.Partial("_SettingsAlerts")
+
+        <h1 class="st-title">E-mail</h1>
+        <section class="st-card">
+            <div class="st-bar"></div>
+            @using (Html.BeginForm("UpdateEmail", "User", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="st-form">
+                    <input type="email" name="email" value="@Model.UserEmail" maxlength="150" required />
+                </div>
+                <div class="st-actions"><button type="submit" class="st-btn">Save Changes</button></div>
+            }
+        </section>
+
+        <h1 class="st-title st-gap">Password</h1>
+        <section class="st-card">
+            <div class="st-bar"></div>
+            @using (Html.BeginForm("ChangePassword", "User", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="st-form">
+                    <input type="password" name="currentPassword" placeholder="Current password" required />
+                    <input type="password" name="newPassword" placeholder="Enter new password" minlength="4" required />
+                    <input type="password" name="confirmPassword" placeholder="Repeat new password" minlength="4" required />
+                    <p class="st-hint">Your password must be at least 4 characters long.</p>
+                </div>
+                <div class="st-actions"><button type="submit" class="st-btn">Save Changes</button></div>
+            }
+        </section>
+    </main>
+</div>

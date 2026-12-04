@@ -1,0 +1,7 @@
+﻿@model string
+@* Model = aktif sekme: "profile", "subscription" veya "security" *@
+<div class="st-sidebar">
+    <a href="@Url.Action("Settings", "User")" class="@(Model == "profile" ? "active" : "")">Profile</a>
+    <a href="@Url.Action("Subscription", "User")" class="@(Model == "subscription" ? "active" : "")">Subscription</a>
+    <a href="@Url.Action("Security", "User")" class="@(Model == "security" ? "active" : "")">Security</a>
+</div>
