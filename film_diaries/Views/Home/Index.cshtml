@@ -13,6 +13,7 @@
     var topRated = ViewBag.TopRated as List<Content>;
     var genres = ViewBag.Genres as List<Genre>;
     var contentGenres = ViewBag.ContentGenres as List<ContentGenre>;
+    string placeholderPoster = Url.Content("~/Content/images/placeholder.png");
 }
 
 @section Styles {
@@ -38,14 +39,14 @@
                 <div class="sponsor-one-time">
                     <h6>One Time Purchase</h6>
                     <p>Pay once to rent Premium Movies only.</p>
-                    <h7>@sponsor.ContentPrice.ToString("0.00")₺ one time.</h7>
+                    <span class="price-text">@sponsor.ContentPrice.ToString("0.00")₺ one time.</span>
                 </div>
             </a>
             <a href="@Url.Action("Register", "Account")" style="text-decoration:none;">
                 <div class="sponsor-join">
                     <h6>Join us</h6>
                     <p>Unlimited access to every premium movie. Cancel any time.</p>
-                    <h7>@(((decimal)ViewBag.MonthlyPrice).ToString("0.00"))₺ per month</h7>
+                    <span class="price-text">@(((decimal)ViewBag.MonthlyPrice).ToString("0.00"))₺ per month</span>
                 </div>
             </a>
         </div>
@@ -63,7 +64,7 @@
                 {
                     <div class="wrapper-item">
                         <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                            <img class="item1-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                            <img class="item1-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                         </a>
                     </div>
                 }
@@ -78,7 +79,7 @@
                 {
                     <div class="wrapper-item">
                         <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                            <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                            <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                         </a>
                     </div>
                 }
@@ -93,7 +94,7 @@
                 {
                     <div class="wrapper-item">
                         <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                            <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                            <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                         </a>
                     </div>
                 }
@@ -108,7 +109,7 @@
             {
                 <div class="wrapper-item">
                     <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                     </a>
                 </div>
             }
@@ -123,7 +124,7 @@
             {
                 <div class="wrapper-item">
                     <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                        <img class="item3-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                        <img class="item3-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                     </a>
                 </div>
             }
@@ -149,7 +150,7 @@
                     {
                         <div class="wrapper-item">
                             <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
-                                <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                                <img class="item2-img" src="@(string.IsNullOrEmpty(item.PosterURL) ? placeholderPoster : Url.Content(item.PosterURL))" alt="@item.ContentTitle" title="@item.ContentTitle">
                             </a>
                         </div>
                     }

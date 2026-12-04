@@ -46,7 +46,7 @@ nav .search {
     display: flex;
     padding: 10px;
     border-radius: 28px;
-    background-color: rgba(245, 240, 232,0.5);
+    background-color: rgba(245, 240, 232, 0.5);
     height: 40px;
     align-items: center;
     box-sizing: border-box;
@@ -69,18 +69,15 @@ nav .search-input {
 
 .nav-links {
     display: flex;
-    margin-right: 30px;
-    width: 400px;
-    margin: auto;
+    align-items: center;
     gap: 50px;
 }
 
 nav .link {
-    font: size 20px;
+    font-size: 20px;
     font-family: 'Lexend', sans-serif;
     border: none;
     background: transparent;
-    width: 400px;
     display: flex;
     margin: auto;
 }
@@ -88,11 +85,10 @@ nav .link {
 nav .link-text {
     text-decoration: none;
     color: #F5F0E8;
-    font: size 20px;
+    font-size: 20px;
     font-family: 'Lexend', sans-serif;
     border: none;
     background: transparent;
-    width: 400px;
     display: flex;
     gap: 32px;
     margin: auto;
