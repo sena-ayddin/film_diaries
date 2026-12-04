@@ -2,8 +2,6 @@
    user_login.css
    Sayfa      : Login (kullanici ve admin ortak giris)
    View       : Views/Account/Login.cshtml
-   Tasarim    : Figma "Login2": ortada kart, arkada en cok izlenen
-                icerik afislerinden olusan duvar.
    Not        : common.css ve user_layout.css Layout'ta yuklenir.
    ========================================================== */
 
@@ -21,19 +19,24 @@
 
 .login-wall {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: -20%; /* kaydirilan sutunlar bosluk birakmasin diye alttan tasar */
+    left: 0;
+    right: 0;
     display: grid;
     grid-template-columns: repeat(6, 1fr);
-    grid-auto-rows: 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    grid-auto-flow: column; /* 18 afis: 6 sutun x 3 satir */
     gap: 10px;
-    padding: 10px;
+    padding: 0 10px;
 }
 
     .login-wall::after {
         content: "";
         position: absolute;
         inset: 0;
-        background: rgba(26, 26, 26, 0.55);
+        background: rgba(26, 26, 26, 0.30);
+        pointer-events: none;
     }
 
 .login-tile {
@@ -41,6 +44,13 @@
     overflow: hidden;
     background-color: #3b3b39;
 }
+
+    /* Figma: 2., 4. ve 6. sutun yarim afis yukari kayik */
+    .login-tile:nth-child(n+4):nth-child(-n+6),
+    .login-tile:nth-child(n+10):nth-child(-n+12),
+    .login-tile:nth-child(n+16):nth-child(-n+18) {
+        transform: translateY(calc(-50% - 5px));
+    }
 
     .login-tile img {
         display: block;
@@ -59,10 +69,11 @@
     grid-template-columns: 1fr 1fr;
     border-radius: 34px;
     overflow: hidden;
-    background-color: rgba(68, 67, 65, 0.94);
+    background-color: rgba(68, 67, 65, 0.78);
+    backdrop-filter: blur(3px);
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
     color: #f3f0e9;
-    font-family: 'Courier New', monospace;
+    font-family: 'Lexend', sans-serif;
 }
 
 /* sol tanitim alani */
@@ -71,7 +82,7 @@
     flex-direction: column;
     justify-content: center;
     padding: 40px 36px;
-    background-color: rgba(91, 90, 88, 0.92);
+    background-color: rgba(91, 90, 88, 0.55);
 }
 
 .login-illustration {
@@ -88,6 +99,18 @@
     height: 140px;
     border-radius: 18px;
 }
+
+.login-shape {
+    position: relative;
+    overflow: hidden;
+}
+
+    .login-shape img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
 
 .login-shape-blue {
     background-color: #216c8b;
@@ -246,6 +269,25 @@
             text-decoration: underline;
         }
 
+/* sifremi unuttum baglantisi */
+.login-label-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.login-forgot {
+    margin-right: 4px;
+    color: #75a932;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .login-forgot:hover {
+        text-decoration: underline;
+    }
+
 /* dogrulama mesajlari */
 .login-validation {
     display: block;
@@ -285,5 +327,10 @@
 
     .login-wall {
         grid-template-columns: repeat(3, 1fr);
+        grid-auto-flow: row;
+    }
+
+    .login-tile:nth-child(n) {
+        transform: none;
     }
 }

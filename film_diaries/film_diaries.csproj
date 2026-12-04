@@ -304,6 +304,7 @@
     <Content Include="Views\Account\Register.cshtml" />
     <None Include="packages.config" />
     <Content Include="Views\Home\Details.cshtml" />
+    <Content Include="Views\Account\ForgotPassword.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

@@ -3,7 +3,9 @@
 
 @{
     ViewBag.Title = "Sign In - FilmDiaries";
-    var tiles = ViewBag.TopContents as List<Content>;
+    var all = ViewBag.TopContents as List<Content> ?? new List<Content>();
+    var top3 = all.Take(3).ToList();      // karttaki 3 sekil: en cok izlenen ilk 3
+    var tiles = all.Skip(3).ToList();     // arka plan duvari: sonraki 18
 }
 
 @section Styles {
@@ -13,7 +15,7 @@
 <div class="login-stage">
 
     <!-- arka plan: en cok izlenen icerik afisleri -->
-    @if (tiles != null && tiles.Any())
+    @if (tiles.Any())
     {
         <div class="login-wall" aria-hidden="true">
             @foreach (var t in tiles)
@@ -30,9 +32,18 @@
 
         <section class="login-left">
             <div class="login-illustration">
-                <div class="login-shape login-shape-blue"></div>
-                <div class="login-shape login-shape-purple"></div>
-                <div class="login-shape login-shape-beige"></div>
+                @{
+                    var shapeClass = new[] { "login-shape-blue", "login-shape-purple", "login-shape-beige" };
+                }
+                @for (int i = 0; i < 3; i++)
+                {
+                    <div class="login-shape @shapeClass[i]">
+                        @if (i < top3.Count)
+                        {
+                            <img src="@Url.Content(top3[i].PosterURL)" alt="" title="@top3[i].ContentTitle" />
+                        }
+                    </div>
+                }
             </div>
             <h1>Happiness is watching your favorite movie.</h1>
             <p>Free movies for everyone, premium movies by subscription or single rental.</p>
@@ -60,7 +71,10 @@
                     </div>
 
                     <div class="login-form-group">
-                        @Html.LabelFor(m => m.Password)
+                        <div class="login-label-row">
+                            @Html.LabelFor(m => m.Password)
+                            @Html.ActionLink("Forgot password?", "ForgotPassword", "Account", null, new { @class = "login-forgot" })
+                        </div>
                         @Html.PasswordFor(m => m.Password, new { placeholder = "Your password" })
                         @Html.ValidationMessageFor(m => m.Password, "", new { @class = "login-validation" })
                     </div>
