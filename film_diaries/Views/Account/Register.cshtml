@@ -1,7 +1,7 @@
 ﻿@model film_diaries.ViewModels.RegisterViewModel
 
 @{
-    ViewBag.Title = "Sign Up - FilmDiaries";
+    ViewBag.Title = "Sign up - FilmDiaries";
 }
 
 @section Styles {
@@ -10,7 +10,6 @@
 
 <div class="register-page">
 
-    <!-- sol tanitim alani -->
     <section class="register-left">
         <div class="register-illustration">
             <div class="register-shape register-shape-blue"></div>
@@ -21,10 +20,9 @@
         <p>Create a free account to build your watchlist, follow what you watch and rent or buy the titles you want.</p>
     </section>
 
-    <!-- sag kayit formu -->
     <section class="register-right">
         <div class="register-form-container">
-            <h2>Sign Up</h2>
+            <h2>Sign up</h2>
             <p class="register-subtitle">Create your account and start building your watchlist.</p>
 
             @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { autocomplete = "off" }))
@@ -56,10 +54,10 @@
                     @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "register-validation" })
                 </div>
 
-                <button type="submit" class="register-submit">Sign Up</button>
+                <button type="submit" class="register-submit">Sign up</button>
 
                 <p class="register-login">
-                    Already have an account? @Html.ActionLink("Sign In", "Login", "Account")
+                    Already have an account? @Html.ActionLink("Log in", "Login", "Account")
                 </p>
             }
         </div>
