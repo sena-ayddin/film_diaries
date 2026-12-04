@@ -256,31 +256,15 @@ namespace film_diaries.Controllers
             return RedirectToAction("Subscription");
         }
 
-        // ---------- Kayitli kartlar (sadece banka adi + son 4 hane, cerezde) ----------
+        // ---------- Kayitli kartlar (Veritabanindaki SavedCard tablosundan) ----------
         private List<SavedCard> ReadCards(long uid)
         {
-            var list = new List<SavedCard>();
-            var cookie = Request.Cookies["fd_cards_" + uid];
-            if (cookie == null || string.IsNullOrEmpty(cookie.Value)) return list;
-
-            foreach (var part in HttpUtility.UrlDecode(cookie.Value).Split(';'))
-            {
-                var bits = part.Split('|');
-                if (bits.Length == 2 && bits[1].Length == 4)
-                    list.Add(new SavedCard { Bank = bits[0], Last4 = bits[1] });
-            }
-            return list;
-        }
-
-        private void WriteCards(long uid, List<SavedCard> cards)
-        {
-            string raw = string.Join(";", cards.Select(c => c.Bank + "|" + c.Last4));
-            var cookie = new HttpCookie("fd_cards_" + uid, HttpUtility.UrlEncode(raw))
-            {
-                Expires = DateTime.Now.AddDays(30),
-                HttpOnly = true
-            };
-            Response.Cookies.Set(cookie);
+            return db.UserCards
+                     .Where(c => c.UserID == uid)
+                     .OrderBy(c => c.CardID)
+                     .ToList()
+                     .Select(c => new SavedCard { Bank = c.Bank, Last4 = c.Last4 })
+                     .ToList();
         }
 
         [HttpPost]
@@ -293,7 +277,7 @@ namespace film_diaries.Controllers
             string digits = new string((cardNumber ?? "").Where(char.IsDigit).ToArray());
             string cvvDigits = new string((cvv ?? "").Where(char.IsDigit).ToArray());
 
-            var cards = ReadCards(uid);
+            int currentCount = db.UserCards.Count(c => c.UserID == uid);
 
             if (bank.Length == 0 || bank.Length > 40)
                 TempData["Error"] = "Please enter the bank name.";
@@ -303,13 +287,19 @@ namespace film_diaries.Controllers
                 TempData["Error"] = "Please choose the expiration date.";
             else if (cvvDigits.Length != 3)
                 TempData["Error"] = "CVV must have 3 digits.";
-            else if (cards.Count >= 3)
+            else if (currentCount >= 3)
                 TempData["Error"] = "You can save up to 3 cards. Remove one first.";
             else
             {
-                // Sadece son 4 hane saklanir; kart numarasinin tamami, CVV ve telefon kaydedilmez.
-                cards.Add(new SavedCard { Bank = bank, Last4 = digits.Substring(12, 4) });
-                WriteCards(uid, cards);
+                db.UserCards.Add(new UserCard
+                {
+                    UserID = uid,
+                    Bank = bank,
+                    Last4 = digits.Substring(12, 4),
+                    Expiry = month.PadLeft(2, '0') + "/" + (year.Length >= 2 ? year.Substring(year.Length - 2) : year),
+                    AddedAt = DateTime.Now
+                });
+                db.SaveChanges();
                 TempData["Message"] = "Card added.";
             }
             return RedirectToAction("Subscription");
@@ -320,11 +310,11 @@ namespace film_diaries.Controllers
         public ActionResult RemoveCard(int index)
         {
             long uid = AuthHelper.CurrentUserId(User);
-            var cards = ReadCards(uid);
+            var cards = db.UserCards.Where(c => c.UserID == uid).OrderBy(c => c.CardID).ToList();
             if (index >= 0 && index < cards.Count)
             {
-                cards.RemoveAt(index);
-                WriteCards(uid, cards);
+                db.UserCards.Remove(cards[index]);
+                db.SaveChanges();
                 TempData["Message"] = "Card removed.";
             }
             return RedirectToAction("Subscription");
@@ -393,7 +383,7 @@ namespace film_diaries.Controllers
 
             string digits = new string((cardNumber ?? "").Where(char.IsDigit).ToArray());
             string cvvDigits = new string((cvv ?? "").Where(char.IsDigit).ToArray());
-            int m, y;
+            int m = 0, y = 0;
             bool dateOk = int.TryParse(month, out m) && int.TryParse(year, out y) && m >= 1 && m <= 12
                           && (y > DateTime.Now.Year || (y == DateTime.Now.Year && m >= DateTime.Now.Month));
 
@@ -411,6 +401,20 @@ namespace film_diaries.Controllers
             }
 
             // Odeme basarili sayilir; kart bilgisi hicbir yere kaydedilmez.
+            string last4 = digits.Substring(12, 4);
+            if (!db.UserCards.Any(c => c.UserID == uid && c.Last4 == last4) && db.UserCards.Count(c => c.UserID == uid) < 3)
+            {
+                db.UserCards.Add(new UserCard
+                {
+                    UserID = uid,
+                    Bank = "Saved Card",
+                    Last4 = last4,
+                    Expiry = m.ToString("00") + "/" + (y % 100).ToString("00"),
+                    AddedAt = DateTime.Now
+                });
+                db.SaveChanges();
+            }
+
             if (vm.Type == "content")
             {
                 if (!db.Purchases.Any(p => p.UserID == uid && p.ContentID == vm.ContentId.Value))

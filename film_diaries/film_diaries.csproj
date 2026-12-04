@@ -171,6 +171,7 @@
     <Compile Include="Models\Genre.cs" />
     <Compile Include="Models\Notification.cs" />
     <Compile Include="Models\Purchase.cs" />
+    <Compile Include="Models\UserCard.cs" />
     <Compile Include="Models\Subscription.cs" />
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\UserNotification.cs" />

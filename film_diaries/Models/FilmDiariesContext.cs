@@ -21,6 +21,7 @@ namespace film_diaries.Models
         public DbSet<Genre> Genres { get; set; }
         public DbSet<Content> Contents { get; set; }
         public DbSet<ContentGenre> ContentGenres { get; set; }
+        public DbSet<UserCard> UserCards { get; set; }
         public DbSet<Subscription> Subscriptions { get; set; }
         public DbSet<Purchase> Purchases { get; set; }
         public DbSet<Notification> Notifications { get; set; }
@@ -228,6 +229,25 @@ namespace film_diaries.Models
                         PurchaseDate = DateTime.Now.AddDays(-(i + k)),
                         PurchasePrice = 29.90m + k * 5
                     });
+            }
+            ctx.SaveChanges();
+
+            // Örnek Kullanıcı Kartları (SavedCard Tablosu)
+            string[] banks = { "Garanti BBVA", "Yapı Kredi", "İş Bankası", "Akbank", "Ziraat Bankası", "QNB Finansbank" };
+            string[] last4s = { "4582", "1903", "7741", "3320", "8814", "6095" };
+            for (int i = 0; i < users.Count; i++)
+            {
+                if (users[i].Role == "User")
+                {
+                    ctx.UserCards.Add(new UserCard
+                    {
+                        UserID = users[i].UserID,
+                        Bank = banks[i % banks.Length],
+                        Last4 = last4s[i % last4s.Length],
+                        Expiry = "0" + ((i % 9) + 1) + "/28",
+                        AddedAt = DateTime.Now.AddDays(-15)
+                    });
+                }
             }
             ctx.SaveChanges();
 
