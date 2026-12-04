@@ -132,7 +132,7 @@ namespace film_diaries.Controllers
                            .GroupBy(w => w.ContentID)
                            .OrderByDescending(g => g.Count())
                            .Select(g => g.Key)
-                           .Take(12)
+                           .Take(21)
                            .ToList();
 
             var list = db.Contents
@@ -141,9 +141,9 @@ namespace film_diaries.Controllers
                          .OrderBy(c => topIds.IndexOf(c.ContentID))
                          .ToList();
 
-            if (list.Count < 12)
+            if (list.Count < 21)
             {
-                int need = 12 - list.Count;
+                int need = 21 - list.Count;
                 var more = db.Contents
                              .Where(c => c.PosterURL != null && c.PosterURL != "" && !topIds.Contains(c.ContentID))
                              .OrderByDescending(c => c.ContentReleaseDate)
@@ -163,49 +163,18 @@ namespace film_diaries.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpGet]
+        [AllowAnonymous]
         public ActionResult ForgotPassword()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(string email)
         {
-            if (!string.IsNullOrEmpty(email))
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
-                if (user != null)
-                {
-                    var rng = new Random();
-                    string randomPassword = rng.Next(100000, 999999).ToString();
-
-                    user.UserPasswordHash = randomPassword;
-
-                    db.SaveChanges();
-                }
-            }
-
-            return View();
-        }
-
-        [HttpGet]
-        public ActionResult ForgotPasswordResetCode(string email, string resetCode)
-        {
-            if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(resetCode))
-            {
-                var user = db.Users.FirstOrDefault(u =>
-                    u.UserEmail == email &&
-                    u.UserPasswordHash != null &&
-                    u.UserPasswordHash.Contains(resetCode));
-
-                if (user != null)
-                {
-                    return View(user);
-                }
-            }
-
+            ViewBag.Sent = true;
             return View();
         }
 
