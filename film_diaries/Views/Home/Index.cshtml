@@ -35,14 +35,15 @@
             <h6>@sponsor.ContentDescription</h6>
         </div>
         <div class="sponsor-purchase-options">
-            <a href="@Url.Action("Details", "Home", new { id = sponsor.ContentID })" style="text-decoration:none;">
+            <a href="@(isLoggedIn ? Url.Action("Details", "Home", new { id = sponsor.ContentID }) : Url.Action("Login", "Account", new { returnUrl = Url.Action("Details", "Home", new { id = sponsor.ContentID }) }))" style="text-decoration:none;">
                 <div class="sponsor-one-time">
                     <h6>One Time Purchase</h6>
                     <p>Pay once to rent Premium Movies only.</p>
                     <span class="price-text">@sponsor.ContentPrice.ToString("0.00")₺ one time.</span>
                 </div>
             </a>
-            <a href="@Url.Action("Register", "Account")" style="text-decoration:none;">
+            <a href="@(isLoggedIn ? Url.Action("Subscription", "User") : Url.Action("Login", "Account", new { returnUrl = Url.Action("Subscription", "User") }))" style="text-decoration:none;">
+                >
                 <div class="sponsor-join">
                     <h6>Join us</h6>
                     <p>Unlimited access to every premium movie. Cancel any time.</p>

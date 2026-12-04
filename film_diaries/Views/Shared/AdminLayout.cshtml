@@ -34,15 +34,13 @@
                 <!-- Admin acilir menu (popup) -->
                 <div class="profile-popup" id="profilePopup">
                     <div class="popup-header">
-                        <a class="popup-title" href="#">Admin Profile</a>
-                        <span class="header-icon material-symbols-outlined">account_circle</span>
+                        <a class="popup-title" href="@Url.Action("MyProfile", "User")">Admin Profile</a>                        <span class="header-icon material-symbols-outlined">account_circle</span>
                     </div>
                     <div class="popup-divider"></div>
                     <ul class="popup-menu">
-                        <li><a href="@Url.Action("MyList", "Account")">My List</a></li>
-                        <li><a href="#">Watch History</a></li>
-                        <li><a href="#">Settings</a></li>
-                        <li><a href="#">Help</a></li>
+                        <li><a href="@Url.Action("MyList", "User")">My List</a></li>
+                        <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
+                        <li><a href="@Url.Action("Settings", "User")">Settings</a></li>
                         <li><a href="@Url.Action("Index", "AdminDashboard")">Admin Dashboard</a></li>
                         <li><a href="@Url.Action("Index", "AdminUser")">User Management</a></li>
                         <li><a href="@Url.Action("Index", "AdminContent")">Content Management</a></li>
