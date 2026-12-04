@@ -29,6 +29,7 @@ namespace film_diaries.Controllers
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
+            LoadTopContents();
             if (Request.IsAuthenticated)
             {
                 if (string.IsNullOrEmpty(returnUrl))
@@ -46,6 +47,7 @@ namespace film_diaries.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Login(LoginViewModel model, string returnUrl)
         {
+            LoadTopContents();
             ViewBag.ReturnUrl = returnUrl;
 
             if (!ModelState.IsValid)
@@ -121,6 +123,36 @@ namespace film_diaries.Controllers
             Session["UserID"] = user.UserID;
 
             return RedirectToAction("Index", "Home");
+        }
+
+        // Login sayfasinin arka planindaki "en cok izlenenler" afisleri
+        private void LoadTopContents()
+        {
+            var topIds = db.WatchHistoryItems
+                           .GroupBy(w => w.ContentID)
+                           .OrderByDescending(g => g.Count())
+                           .Select(g => g.Key)
+                           .Take(12)
+                           .ToList();
+
+            var list = db.Contents
+                         .Where(c => topIds.Contains(c.ContentID) && c.PosterURL != null && c.PosterURL != "")
+                         .ToList()
+                         .OrderBy(c => topIds.IndexOf(c.ContentID))
+                         .ToList();
+
+            if (list.Count < 12)
+            {
+                int need = 12 - list.Count;
+                var more = db.Contents
+                             .Where(c => c.PosterURL != null && c.PosterURL != "" && !topIds.Contains(c.ContentID))
+                             .OrderByDescending(c => c.ContentReleaseDate)
+                             .Take(need)
+                             .ToList();
+                list.AddRange(more);
+            }
+
+            ViewBag.TopContents = list;
         }
 
         public ActionResult Logout()

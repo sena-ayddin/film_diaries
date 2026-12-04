@@ -8,45 +8,61 @@
     <link href="~/Content/css/user_register.css" rel="stylesheet" />
 }
 
-<main class="account-page">
-    <div class="account-box">
-        <h1 class="account-title">Sign Up</h1>
-        <p class="account-subtitle">Create your account and start building your watchlist.</p>
+<div class="register-page">
 
-        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { @class = "account-form", autocomplete = "off" }))
-        {
-            @Html.AntiForgeryToken()
-            @Html.ValidationSummary(true, "", new { @class = "account-alert" })
+    <!-- sol tanitim alani -->
+    <section class="register-left">
+        <div class="register-illustration">
+            <div class="register-shape register-shape-blue"></div>
+            <div class="register-shape register-shape-purple"></div>
+            <div class="register-shape register-shape-beige"></div>
+        </div>
+        <h1>Start your own film diary today.</h1>
+        <p>Create a free account to build your watchlist, follow what you watch and rent or buy the titles you want.</p>
+    </section>
 
-            <div class="form-group">
-                @Html.LabelFor(m => m.UserName)
-                @Html.TextBoxFor(m => m.UserName, new { @class = "form-input", placeholder = "Your name" })
-                @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "field-error" })
-            </div>
+    <!-- sag kayit formu -->
+    <section class="register-right">
+        <div class="register-form-container">
+            <h2>Sign Up</h2>
+            <p class="register-subtitle">Create your account and start building your watchlist.</p>
 
-            <div class="form-group">
-                @Html.LabelFor(m => m.Email)
-                @Html.TextBoxFor(m => m.Email, new { @class = "form-input", placeholder = "example@mail.com" })
-                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-error" })
-            </div>
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true)
 
-            <div class="form-group">
-                @Html.LabelFor(m => m.Password)
-                @Html.PasswordFor(m => m.Password, new { @class = "form-input", placeholder = "At least 4 characters" })
-                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "field-error" })
-            </div>
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.UserName)
+                    @Html.TextBoxFor(m => m.UserName, new { placeholder = "Your name" })
+                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "register-validation" })
+                </div>
 
-            <div class="form-group">
-                @Html.LabelFor(m => m.ConfirmPassword)
-                @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-input", placeholder = "Repeat your password" })
-                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "field-error" })
-            </div>
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.Email)
+                    @Html.TextBoxFor(m => m.Email, new { placeholder = "example@mail.com" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "register-validation" })
+                </div>
 
-            <button type="submit" class="account-btn">Sign Up</button>
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.Password)
+                    @Html.PasswordFor(m => m.Password, new { placeholder = "At least 4 characters" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "register-validation" })
+                </div>
 
-            <p class="account-switch">
-                Already have an account? @Html.ActionLink("Sign In", "Login", "Account")
-            </p>
-        }
-    </div>
-</main>
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.ConfirmPassword)
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { placeholder = "Repeat your password" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "register-validation" })
+                </div>
+
+                <button type="submit" class="register-submit">Sign Up</button>
+
+                <p class="register-login">
+                    Already have an account? @Html.ActionLink("Sign In", "Login", "Account")
+                </p>
+            }
+        </div>
+    </section>
+
+</div>
