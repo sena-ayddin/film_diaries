@@ -183,6 +183,137 @@
             opacity: .75;
         }
 
+.details-play-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-top: 16px;
+    padding: 12px 18px;
+    border-radius: 50px;
+    text-decoration: none !important;
+    box-sizing: border-box;
+    line-height: 1;
+}
+
+    .details-play-btn .material-symbols-outlined {
+        font-size: 20px;
+        line-height: 1;
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+
+.seasons-accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.season-block {
+    border-radius: 14px;
+    background-color: rgba(245, 240, 232, 0.06);
+    border: 1px solid rgba(245, 240, 232, 0.1);
+    overflow: hidden;
+}
+
+.season-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: transparent;
+    border: none;
+    color: #F5F0E8;
+    font-family: "Lexend", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+}
+
+    .season-header:hover {
+        background-color: rgba(245, 240, 232, 0.05);
+    }
+
+.season-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: rgba(245, 240, 232, 0.75);
+}
+
+.season-chevron {
+    font-size: 20px;
+    transition: transform 0.2s ease;
+}
+
+.season-block.is-open .season-chevron {
+    transform: rotate(180deg);
+}
+
+.episode-list {
+    display: none;
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 4px 12px 12px !important;
+}
+
+.season-block.is-open .episode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.episode-list li {
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+.episode-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background-color: rgba(26, 26, 26, 0.35);
+    text-decoration: none !important;
+    color: #F5F0E8 !important;
+    font-family: "Lexend", sans-serif;
+    font-size: 13px;
+}
+
+a.episode-link:hover {
+    background-color: rgba(85, 129, 33, 0.28);
+}
+
+.episode-locked {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.episode-play-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 50px;
+    background-color: rgba(245, 240, 232, 0.12);
+    color: #F5F0E8;
+}
+
+a.episode-link:hover .episode-play-tag {
+    background-color: #558121;
+}
+
 /* erisim paneli -------------------------------------------------- */
 .unlock-title {
     font-size: 18px;

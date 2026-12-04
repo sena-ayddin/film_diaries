@@ -179,21 +179,34 @@ namespace film_diaries.Controllers
 
             bool inList = false;
             bool hasAccess = content.ContentAccessType == "Free";
+            bool canContinue = false;
+
             if (uid != 0)
             {
                 var list = db.WatchLists.FirstOrDefault(w => w.UserID == uid);
                 if (list != null)
                     inList = db.WatchListItems.Any(i => i.WatchListID == list.WatchListID && i.ContentID == id);
 
-                if (db.Purchases.Any(p => p.UserID == uid && p.ContentID == id))
+                if (content.ContentType != "Series" && db.Purchases.Any(p => p.UserID == uid && p.ContentID == id))
                     hasAccess = true;
 
-                if (content.ContentAccessType == "Subscription" &&
+                if ((content.ContentAccessType == "Subscription" || content.ContentType == "Series") &&
                     db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now))
                     hasAccess = true;
+
+                var watchHistory = db.WatchHistories.FirstOrDefault(wh => wh.UserID == uid);
+                if (watchHistory != null)
+                {
+                    canContinue = db.WatchHistoryItems.Any(whi =>
+                        whi.WatchHistoryID == watchHistory.WatchHistoryID &&
+                        whi.ContentID == id &&
+                        !whi.Completed);
+                }
             }
+
             ViewBag.InWatchList = inList;
             ViewBag.HasAccess = hasAccess;
+            ViewBag.PlayLabel = canContinue ? "Play from where you left" : "Play";
 
             var sameGenreContentIds = db.ContentGenres
                                         .Where(cg => genreIds.Contains(cg.GenreID) && cg.ContentID != id)
@@ -205,6 +218,9 @@ namespace film_diaries.Controllers
                                     .OrderByDescending(c => c.ContentReleaseDate)
                                     .Take(6)
                                     .ToList();
+            // İçerik bazlı YouTube URL (isteğe göre ContentID ile özelleştirebilirsin)
+            string title = (content.ContentTitle ?? "").Trim();
+            ViewBag.WatchUrl = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(title + " official trailer");
 
             return View(content);
         }
