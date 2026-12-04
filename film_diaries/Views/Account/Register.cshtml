@@ -1,66 +1,99 @@
-﻿@model film_diaries.ViewModels.RegisterViewModel
+﻿@using film_diaries.Models
+@model film_diaries.ViewModels.RegisterViewModel
 
 @{
-    ViewBag.Title = "Sign up - FilmDiaries";
+    ViewBag.Title = "Sign Up - FilmDiaries";
+    var all = ViewBag.TopContents as List<Content> ?? new List<Content>();
+    var top3 = all.Take(3).ToList();      // karttaki 3 sekil: en cok izlenen ilk 3
+    var tiles = all.Skip(3).ToList();     // arka plan duvari: sonraki 18
 }
 
 @section Styles {
-    <link href="~/Content/css/user_register.css" rel="stylesheet" />
+    @* Login ile ayni kart tasarimi, ayni CSS dosyasi *@
+    <link href="~/Content/css/user_login.css" rel="stylesheet" />
 }
 
-<div class="register-page">
+<div class="login-stage">
 
-    <section class="register-left">
-        <div class="register-illustration">
-            <div class="register-shape register-shape-blue"></div>
-            <div class="register-shape register-shape-purple"></div>
-            <div class="register-shape register-shape-beige"></div>
-        </div>
-        <h1>Start your own film diary today.</h1>
-        <p>Create a free account to build your watchlist, follow what you watch and rent or buy the titles you want.</p>
-    </section>
-
-    <section class="register-right">
-        <div class="register-form-container">
-            <h2>Sign up</h2>
-            <p class="register-subtitle">Create your account and start building your watchlist.</p>
-
-            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { autocomplete = "off" }))
+    @if (tiles.Any())
+    {
+        <div class="login-wall" aria-hidden="true">
+            @foreach (var t in tiles)
             {
-                @Html.AntiForgeryToken()
-                @Html.ValidationSummary(true)
-
-                <div class="register-form-group">
-                    @Html.LabelFor(m => m.UserName)
-                    @Html.TextBoxFor(m => m.UserName, new { placeholder = "Your name" })
-                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "register-validation" })
+                <div class="login-tile">
+                    <img src="@Url.Content(t.PosterURL)" alt="" title="@t.ContentTitle" />
                 </div>
-
-                <div class="register-form-group">
-                    @Html.LabelFor(m => m.Email)
-                    @Html.TextBoxFor(m => m.Email, new { placeholder = "example@mail.com" })
-                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "register-validation" })
-                </div>
-
-                <div class="register-form-group">
-                    @Html.LabelFor(m => m.Password)
-                    @Html.PasswordFor(m => m.Password, new { placeholder = "At least 4 characters" })
-                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "register-validation" })
-                </div>
-
-                <div class="register-form-group">
-                    @Html.LabelFor(m => m.ConfirmPassword)
-                    @Html.PasswordFor(m => m.ConfirmPassword, new { placeholder = "Repeat your password" })
-                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "register-validation" })
-                </div>
-
-                <button type="submit" class="register-submit">Sign up</button>
-
-                <p class="register-login">
-                    Already have an account? @Html.ActionLink("Log in", "Login", "Account")
-                </p>
             }
         </div>
-    </section>
+    }
 
+    <div class="login-card login-card-register">
+
+        <section class="login-left">
+            <div class="login-illustration">
+                @{
+                    var shapeClass = new[] { "login-shape-blue", "login-shape-purple", "login-shape-beige" };
+                }
+                @for (int i = 0; i < 3; i++)
+                {
+                    <div class="login-shape @shapeClass[i]">
+                        @if (i < top3.Count)
+                        {
+                            <img src="@Url.Content(top3[i].PosterURL)" alt="" title="@top3[i].ContentTitle" />
+                        }
+                    </div>
+                }
+            </div>
+            <h1>Start your own film diary today.</h1>
+            <ul class="login-features">
+                <li>Build your own watchlist</li>
+                <li>Keep track of what you watch</li>
+                <li>Rent or buy the titles you want</li>
+            </ul>
+        </section>
+
+        <section class="login-right">
+            <div class="login-form-container">
+                <h2>Create Account</h2>
+                <p class="login-subtitle">It only takes a minute.</p>
+
+                @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+                    @Html.ValidationSummary(true)
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(m => m.UserName)
+                        @Html.TextBoxFor(m => m.UserName, new { placeholder = "Your name" })
+                        @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "login-validation" })
+                    </div>
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(m => m.Email)
+                        @Html.TextBoxFor(m => m.Email, new { placeholder = "you@example.com" })
+                        @Html.ValidationMessageFor(m => m.Email, "", new { @class = "login-validation" })
+                    </div>
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(m => m.Password)
+                        @Html.PasswordFor(m => m.Password, new { placeholder = "At least 4 characters" })
+                        @Html.ValidationMessageFor(m => m.Password, "", new { @class = "login-validation" })
+                    </div>
+
+                    <div class="login-form-group">
+                        @Html.LabelFor(m => m.ConfirmPassword)
+                        @Html.PasswordFor(m => m.ConfirmPassword, new { placeholder = "Repeat your password" })
+                        @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "login-validation" })
+                    </div>
+
+                    <button type="submit" class="login-submit">Sign Up</button>
+
+                    <p class="login-register">
+                        Already have an account? @Html.ActionLink("Log in", "Login", "Account")
+                    </p>
+                }
+            </div>
+        </section>
+
+    </div>
 </div>
