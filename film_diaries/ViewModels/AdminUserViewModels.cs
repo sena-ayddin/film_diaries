@@ -10,6 +10,7 @@ namespace film_diaries.ViewModels
         public string UserName { get; set; }
         public DateTime? SubscriptionStart { get; set; }
         public DateTime? SubscriptionEnd { get; set; }
+        public bool IsAdmin { get; set; }
     }
 
     public class RentedContentViewModel
@@ -40,6 +41,8 @@ namespace film_diaries.ViewModels
         public DateTime? SubscriptionEnd { get; set; }
         public string SubscriptionStatus { get; set; }
         public int RentedContentCount { get; set; }
+
+        [RegularExpression("^(User|Admin)$", ErrorMessage = "Role must be User or Admin.")]
         public string Role { get; set; }
         public List<RentedContentViewModel> RentedContents { get; set; }
     }
