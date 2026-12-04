@@ -41,7 +41,7 @@
             @using (Html.BeginForm("SavePreferences", "User", FormMethod.Post))
             {
                 @Html.AntiForgeryToken()
-                @{ string lang = ViewBag.Language as string ?? "English"; }
+                string lang = ViewBag.Language as string ?? "English";
                 <div class="st-pref">
                     <div>
                         <div class="st-pref-title">Languages</div>
