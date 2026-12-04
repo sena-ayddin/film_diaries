@@ -9,6 +9,8 @@
     var referenceContent = ViewBag.ReferenceContent as Content;
     var similarContents = ViewBag.SimilarContents as List<Content>;
     var topRated = ViewBag.TopRated as List<Content>;
+    var genres = ViewBag.Genres as List<Genre>;
+    var contentGenres = ViewBag.ContentGenres as List<ContentGenre>;
 }
 
 @section Styles {
@@ -107,5 +109,32 @@
                 </div>
             }
         </div>
+    }
+    @if (genres != null && contentGenres != null)
+    {
+        foreach (var genre in genres)
+        {
+            var genreContentIds = contentGenres
+                                  .Where(cg => cg.GenreID == genre.GenreID)
+                                  .Select(cg => cg.ContentID)
+                                  .ToList();
+
+            var genreContents = Model.Where(c => genreContentIds.Contains(c.ContentID)).ToList();
+
+            if (genreContents.Any())
+            {
+                <p>@genre.GenreName</p>
+                <div class="wrapper">
+                    @foreach (var item in genreContents)
+                    {
+                        <div class="wrapper-item">
+                            <a href="@Url.Action("Details", "Home", new { id = item.ContentID })">
+                                <img class="item2-img" src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" title="@item.ContentTitle">
+                            </a>
+                        </div>
+                    }
+                </div>
+            }
+        }
     }
 </main>

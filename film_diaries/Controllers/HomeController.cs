@@ -98,7 +98,8 @@ namespace film_diaries.Controllers
 
             var topRated = allContents.Where(c => topPurchasedIds.Contains(c.ContentID)).ToList();
             ViewBag.TopRated = topRated.Any() ? topRated : allContents.Take(3).ToList();
-
+            ViewBag.Genres = db.Genres.OrderBy(g => g.GenreName).ToList();
+            ViewBag.ContentGenres = db.ContentGenres.ToList();
             return View(allContents);
         }
 
@@ -154,6 +155,32 @@ namespace film_diaries.Controllers
                             .ToList();
 
             return View(results);
+        }
+
+        // AJAX Canlı Arama (jQuery $.ajax isteği için JSON döndürür)
+        [HttpGet]
+        public JsonResult LiveSearch(string query)
+        {
+            if (string.IsNullOrWhiteSpace(query))
+            {
+                return Json(new List<object>(), JsonRequestBehavior.AllowGet);
+            }
+
+            var results = db.Contents
+                            .Where(c => c.ContentTitle.Contains(query))
+                            .OrderBy(c => c.ContentTitle)
+                            .Take(6)
+                            .Select(c => new
+                            {
+                                id = c.ContentID,
+                                title = c.ContentTitle,
+                                type = c.ContentType,
+                                year = c.ContentReleaseDate.Year,
+                                poster = c.PosterURL
+                            })
+                            .ToList();
+
+            return Json(results, JsonRequestBehavior.AllowGet);
         }
 
         // 4. Hakkımızda (Home/About)
