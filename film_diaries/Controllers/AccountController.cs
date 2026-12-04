@@ -84,6 +84,7 @@ namespace film_diaries.Controllers
         [AllowAnonymous]
         public ActionResult Register()
         {
+            LoadTopContents();
             if (Request.IsAuthenticated)
                 return RedirectToAction("Index", "Home");
 
@@ -95,6 +96,7 @@ namespace film_diaries.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Register(RegisterViewModel model)
         {
+            LoadTopContents();
             if (!string.IsNullOrEmpty(model.Email))
             {
                 string email = model.Email.Trim();
