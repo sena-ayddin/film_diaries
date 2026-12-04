@@ -14,6 +14,8 @@ namespace film_diaries.Controllers
         // 1. Ana Sayfa (Home/Index)
         public ActionResult Index()
         {
+            Random rng = new Random();
+
             var allContents = db.Contents
                                 .OrderByDescending(c => c.ContentReleaseDate)
                                 .ToList();
@@ -70,7 +72,27 @@ namespace film_diaries.Controllers
                 ViewBag.JustForYou = allContents.Take(9).ToList();
 
                 // "Since you liked [X]..." (Benzer İçerikler)
-                var referenceContent = allContents.Skip(1).FirstOrDefault() ?? allContents.FirstOrDefault();
+                Content referenceContent = null;
+                if (currentUserId != null)
+                {
+                    var userWatchList = db.WatchLists.FirstOrDefault(wl => wl.UserID == currentUserId);
+                    if (userWatchList != null)
+                    {
+                        var lastLikedId = db.WatchListItems
+                                            .Where(wli => wli.WatchListID == userWatchList.WatchListID)
+                                            .OrderByDescending(wli => wli.AddedAt)
+                                            .Select(wli => wli.ContentID)
+                                            .FirstOrDefault();
+                        referenceContent = allContents.FirstOrDefault(c => c.ContentID == lastLikedId);
+                    }
+
+                    if (referenceContent == null)
+                    {
+                        var lastWatchedId = continueWatching.Select(c => c.ContentID).FirstOrDefault();
+                        referenceContent = allContents.FirstOrDefault(c => c.ContentID == lastWatchedId);
+                    }
+                }
+                referenceContent = referenceContent ?? allContents.Skip(1).FirstOrDefault() ?? allContents.FirstOrDefault();
                 ViewBag.ReferenceContent = referenceContent;
 
                 if (referenceContent != null)
@@ -92,7 +114,7 @@ namespace film_diaries.Controllers
             else
             {
                 // Giriş yapmamış ziyaretçiler için genel vitrin listesi
-                ViewBag.NewReleases = allContents.Take(9).ToList();
+                ViewBag.NewReleases = allContents.Take(9).OrderBy(x => rng.Next()).ToList();
             }
 
             // "Top Rated" (Herkes için görünür)
@@ -100,15 +122,21 @@ namespace film_diaries.Controllers
                                     .GroupBy(p => p.ContentID)
                                     .OrderByDescending(g => g.Count())
                                     .Select(g => g.Key)
-                                    .Take(3)
+                                    .Take(6)
                                     .ToList();
 
-            var topRated = allContents.Where(c => topPurchasedIds.Contains(c.ContentID)).ToList();
-            ViewBag.TopRated = topRated.Any() ? topRated : allContents.Take(3).ToList();
+            var topRated = allContents.Where(c => topPurchasedIds.Contains(c.ContentID))
+                                    .OrderBy(x => rng.Next())
+                                    .Take(3)
+                                    .ToList();
+            ViewBag.TopRated = topRated.Any() ? topRated : allContents.OrderBy(x => rng.Next()).Take(3).ToList();
 
             ViewBag.Genres = db.Genres.OrderBy(g => g.GenreName).ToList();
             ViewBag.ContentGenres = db.ContentGenres.ToList();
-            return View(allContents);
+
+            var shuffledContents = allContents.OrderBy(x => rng.Next()).ToList();
+
+            return View(shuffledContents);
         }
 
         // 2. İçerik Sayfası (Home/Details/5)
