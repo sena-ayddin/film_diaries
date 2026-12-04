@@ -58,23 +58,15 @@ namespace film_diaries.Controllers
             var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
             if (user != null && PasswordHasher.Verify(model.Password, user.UserPasswordHash))
             {
-                SignIn(user.UserName, "User", user.UserID, model.RememberMe);
+                string role = user.Role == "Admin" ? "Admin" : "User";
+                SignIn(user.UserName, role, user.UserID, model.RememberMe);
                 Session["UserID"] = user.UserID;
 
                 if (Url.IsLocalUrl(returnUrl))
                     return Redirect(returnUrl);
+                if (role == "Admin")
+                    return RedirectToAction("Index", "AdminDashboard");
                 return RedirectToAction("Index", "Home");
-            }
-
-            var admin = db.Admins.FirstOrDefault(a => a.AdminEmail == email);
-            if (admin != null && PasswordHasher.Verify(model.Password, admin.AdminPasswordHash))
-            {
-                SignIn(admin.AdminName, "Admin", admin.AdminID, model.RememberMe);
-                Session["AdminID"] = admin.AdminID;
-
-                if (Url.IsLocalUrl(returnUrl))
-                    return Redirect(returnUrl);
-                return RedirectToAction("Index", "AdminDashboard");
             }
 
             ModelState.AddModelError("", "Invalid email or password.");
@@ -100,7 +92,7 @@ namespace film_diaries.Controllers
             if (!string.IsNullOrEmpty(model.Email))
             {
                 string email = model.Email.Trim();
-                if (db.Users.Any(u => u.UserEmail == email) || db.Admins.Any(a => a.AdminEmail == email))
+                if (db.Users.Any(u => u.UserEmail == email))
                     ModelState.AddModelError("Email", "This email is already registered.");
             }
 
@@ -112,6 +104,7 @@ namespace film_diaries.Controllers
                 UserName = model.UserName.Trim(),
                 UserEmail = model.Email.Trim(),
                 UserPasswordHash = PasswordHasher.Hash(model.Password),
+                Role = "User",
                 CreatedAt = DateTime.Now
             };
             db.Users.Add(user);

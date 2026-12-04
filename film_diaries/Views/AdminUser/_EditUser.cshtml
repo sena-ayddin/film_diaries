@@ -4,10 +4,10 @@
     @Html.AntiForgeryToken()
     @Html.HiddenFor(m => m.UserId)
 
-    <div class="field-row">
-        <label>User Id:</label>
-        <input class="field-input" value="@(Model.UserId < 0 ? "A" + (-Model.UserId) : Model.UserId.ToString())" readonly tabindex="-1" />
-    </div>
+<div class="field-row">
+    <label>User Id:</label>
+    <input class="field-input" value="@Model.DisplayId" readonly tabindex="-1" /> />
+</div>
 
     <div class="field-row">
         @Html.LabelFor(m => m.UserName, "User Name:")

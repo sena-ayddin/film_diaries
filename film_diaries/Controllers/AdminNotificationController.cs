@@ -41,7 +41,7 @@ namespace film_diaries.Controllers
             var n = db.Set<NotificationEntity>().Find(model.NotificationId);
             if (n == null) return HttpNotFound();
 
-            Admin admin = FindAdmin(model.AdminName, "");
+            UserEntity admin = FindAdmin(model.AdminName, "");
             if (!ModelState.IsValid)
                 return View("Index", BuildIndex(null, null, model, null));
 
@@ -49,7 +49,7 @@ namespace film_diaries.Controllers
             n.Message = model.Message.Trim();
             n.SendAt = model.SendAt.Value;
             n.Audience = model.Audience;
-            n.AdminID = admin.AdminID;
+            n.AdminID = (int)admin.UserID;
             db.SaveChanges();
             SyncRecipients(n.NotificationID, n.Audience);
 
@@ -63,7 +63,7 @@ namespace film_diaries.Controllers
         {
             if (model == null) return RedirectToAction("Index");
 
-            Admin admin = FindAdmin(model.AdminName, "Add.");
+            UserEntity admin = FindAdmin(model.AdminName, "Add.");
             if (!ModelState.IsValid)
                 return View("Index", BuildIndex(null, null, null, model));
 
@@ -73,7 +73,7 @@ namespace film_diaries.Controllers
                 Message = model.Message.Trim(),
                 SendAt = model.SendAt.Value,
                 Audience = model.Audience,
-                AdminID = admin.AdminID
+                AdminID = (int)admin.UserID
             };
             db.Set<NotificationEntity>().Add(n);
             db.SaveChanges();
@@ -106,19 +106,17 @@ namespace film_diaries.Controllers
             return RedirectToAction("Index");
         }
 
-        // ---------- yardimcilar ----------
-
-        // Admin adini Admin tablosunda arar; bulunamazsa forma hata ekler
-        private Admin FindAdmin(string name, string prefix)
+      
+        private UserEntity FindAdmin(string name, string prefix)
         {
             string n = (name ?? "").Trim();
-            Admin admin = db.Set<Admin>().FirstOrDefault(a => a.AdminName == n);
+            UserEntity admin = db.Set<UserEntity>().FirstOrDefault(a => a.Role == "Admin" && a.UserName == n);
             if (admin == null && !string.IsNullOrEmpty(n))
                 ModelState.AddModelError(prefix + "AdminName", "No admin with this name was found.");
             return admin;
         }
 
-        // Bildirimi hedef kitledeki kullanicilara dagitir (UserNotification kayitlari)
+       
         private void SyncRecipients(int notificationId, string audience)
         {
             List<long> target;
@@ -140,8 +138,8 @@ namespace film_diaries.Controllers
         {
             if (User == null || User.Identity == null || !User.Identity.IsAuthenticated) return "";
             string id = User.Identity.Name;
-            var a = db.Set<Admin>().FirstOrDefault(x => x.AdminName == id || x.AdminEmail == id);
-            return a != null ? a.AdminName : "";
+            var a = db.Set<UserEntity>().FirstOrDefault(x => x.Role == "Admin" && (x.UserName == id || x.UserEmail == id));
+            return a != null ? a.UserName : "";
         }
 
         private AdminNotificationIndexViewModel BuildIndex(string q, int? selected, NotificationFormViewModel edit, NotificationFormViewModel add)
@@ -164,8 +162,8 @@ namespace film_diaries.Controllers
         private List<NotificationRowViewModel> QueryRows(string q)
         {
             var rows = from n in db.Set<NotificationEntity>()
-                       join a in db.Set<Admin>() on n.AdminID equals a.AdminID
-                       select new { n.NotificationID, n.Title, n.SendAt, n.Audience, a.AdminName };
+                       join a in db.Set<UserEntity>() on (long)n.AdminID equals a.UserID
+                       select new { n.NotificationID, n.Title, n.SendAt, n.Audience, AdminName = a.UserName };
 
             if (!string.IsNullOrWhiteSpace(q))
             {
@@ -192,8 +190,8 @@ namespace film_diaries.Controllers
         {
             var row = (from n in db.Set<NotificationEntity>()
                        where n.NotificationID == id
-                       join a in db.Set<Admin>() on n.AdminID equals a.AdminID
-                       select new { n.NotificationID, n.Title, n.Message, n.SendAt, n.Audience, a.AdminName }).FirstOrDefault();
+                       join a in db.Set<UserEntity>() on (long)n.AdminID equals a.UserID
+                       select new { n.NotificationID, n.Title, n.Message, n.SendAt, n.Audience, AdminName = a.UserName }).FirstOrDefault();
             if (row == null) return null;
 
             return new NotificationFormViewModel

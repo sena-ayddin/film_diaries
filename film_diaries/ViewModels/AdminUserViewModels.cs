@@ -11,6 +11,7 @@ namespace film_diaries.ViewModels
         public DateTime? SubscriptionStart { get; set; }
         public DateTime? SubscriptionEnd { get; set; }
         public bool IsAdmin { get; set; }
+        public string DisplayId { get; set; }
     }
 
     public class RentedContentViewModel
@@ -23,6 +24,7 @@ namespace film_diaries.ViewModels
     public class EditUserViewModel
     {
         public long UserId { get; set; }
+        public string DisplayId { get; set; }
 
         [Required(ErrorMessage = "User name is required.")]
         [StringLength(50, MinimumLength = 2, ErrorMessage = "User name must be 2-50 characters.")]
