@@ -26,7 +26,7 @@
                     {
                         <p><strong>Pay once, watch limitless</strong></p>
                         <p>All contents available</p>
-                        <p class="st-muted">Started @Model.Active.StartAt.ToString("dd MMM yyyy") &middot; renews @(Model.Active.EndAt.HasValue ? Model.Active.EndAt.Value.ToString("dd MMM yyyy") : "-")</p>
+                        <p class="st-muted">Started @Model.Active.StartAt.ToString("dd MMM yyyy") · renews @(Model.Active.EndAt.HasValue ? Model.Active.EndAt.Value.ToString("dd MMM yyyy") : "-")</p>
                     }
                     else
                     {
@@ -43,7 +43,7 @@
                 </div>
 
                 <div class="st-sub-actions">
-                    <div class="st-pill">@Model.MonthlyFee.ToString("0.00") &#8378; / Month</div>
+                    <div class="st-pill">@Model.MonthlyFee.ToString("0.00") ₺ / Month</div>
                     @if (Model.Active != null)
                     {
                         using (Html.BeginForm("CancelSubscription", "User", FormMethod.Post))
@@ -54,11 +54,7 @@
                     }
                     else
                     {
-                        using (Html.BeginForm("SubscribeNow", "User", FormMethod.Post))
-                        {
-                            @Html.AntiForgeryToken()
-                            <button type="submit" class="st-pill st-pill-btn">Subscribe Now</button>
-                        }
+                        <a class="st-pill st-pill-btn st-pill-link" href="@Url.Action("Checkout", "User", new { type = "subscription" })">Subscribe Now</a>
                     }
                 </div>
             </div>
@@ -71,7 +67,7 @@
                 <p class="st-muted">Payments on FilmDiaries are simulated. Only the bank name and last 4 digits of a card are kept in your browser; the full number, CVV and phone are never stored.</p>
                 @if (Model.Active != null && Model.Active.EndAt.HasValue)
                 {
-                    <p>Next payment: <strong>@Model.Active.EndAt.Value.ToString("dd MMM yyyy")</strong> &middot; @Model.Active.MonthlyFee.ToString("0.00") &#8378;</p>
+                    <p>Next payment: <strong>@Model.Active.EndAt.Value.ToString("dd MMM yyyy")</strong> · @Model.Active.MonthlyFee.ToString("0.00") ₺</p>
                 }
                 <div class="st-divider"></div>
                 <h3 class="st-subhead">Saved cards</h3>
@@ -138,7 +134,7 @@
                         {
                             <li>
                                 <a href="@Url.Action("Details", "Home", new { id = p.Content.ContentID })">@p.Content.ContentTitle</a>
-                                <span>@p.PurchaseDate.ToString("dd MMM yyyy") &middot; @p.Price.ToString("0.00") &#8378;</span>
+                                <span>@p.PurchaseDate.ToString("dd MMM yyyy") · @p.Price.ToString("0.00") ₺</span>
                             </li>
                         }
                     </ul>

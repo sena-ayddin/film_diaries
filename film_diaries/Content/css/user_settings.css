@@ -270,6 +270,12 @@
         color: #fff;
     }
 
+.st-pill-link {
+    display: block;
+    box-sizing: border-box;
+    text-decoration: none;
+}
+
 .st-pay {
     padding: 18px 24px 22px;
     font-size: 15px;

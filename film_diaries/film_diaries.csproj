@@ -312,6 +312,7 @@
     <Content Include="Views\Shared\_SettingsSidebar.cshtml" />
     <Content Include="Views\User\Subscription.cshtml" />
     <Content Include="Views\User\Security.cshtml" />
+    <Content Include="Views\User\Checkout.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

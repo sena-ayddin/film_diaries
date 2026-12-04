@@ -40,4 +40,14 @@ namespace film_diaries.ViewModels
         public List<PurchaseRow> Purchases { get; set; }
         public decimal MonthlyFee { get; set; }
     }
+
+    public class CheckoutViewModel
+    {
+        public string Type { get; set; }          // "content" veya "subscription"
+        public long? ContentId { get; set; }      // content: satin alinan icerik, subscription: donulecek icerik (opsiyonel)
+        public string Title { get; set; }
+        public string PosterURL { get; set; }
+        public string Description { get; set; }
+        public decimal Amount { get; set; }
+    }
 }

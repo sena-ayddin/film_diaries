@@ -66,3 +66,73 @@
     display: block;
     height: 100%;
 }
+
+/* Checkout (odeme) sayfasi ------------------------------------------------ */
+.co-summary {
+    gap: 0;
+}
+
+.co-poster {
+    display: block;
+    width: 100%;
+    max-height: 190px;
+    object-fit: cover;
+    border-radius: 16px;
+    margin-bottom: 18px;
+}
+
+.co-item {
+    font-size: 20px;
+    font-weight: 700;
+    color: #f3f0e9;
+}
+
+.co-desc {
+    margin: 6px 0 18px;
+    font-size: 13px;
+    color: #aaa7a1;
+}
+
+.co-total {
+    display: flex;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-top: 1px solid rgba(255, 255, 255, .15);
+    font-size: 16px;
+    color: #f3f0e9;
+}
+
+.co-note {
+    margin: 4px 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #aaa7a1;
+}
+
+.co-row {
+    display: flex;
+    gap: 12px;
+}
+
+    .co-row .login-form-group {
+        flex: 1;
+        min-width: 0;
+    }
+
+.login-form-group select {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    outline: none;
+    background-color: #30302f;
+    color: #f3f0e9;
+    font-family: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+    .login-form-group select:focus {
+        border-color: #568b1d;
+    }

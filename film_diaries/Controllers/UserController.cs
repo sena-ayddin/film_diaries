@@ -356,63 +356,127 @@ namespace film_diaries.Controllers
             return RedirectToAction("Details", "Home", new { id = id });
         }
 
-        // Tek seferlik satin alma (odeme simule edilir, gercek kart bilgisi alinmaz)
+        // Tek seferlik satin alma: once odeme sayfasina gider
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult BuyContent(long id)
         {
-            long uid = film_diaries.Helpers.AuthHelper.CurrentUserId(User);
-            if (uid == 0) return RedirectToAction("Login", "Account");
-
-            var content = db.Contents.Find(id);
-            if (content == null) return HttpNotFound();
-
-            if (!db.Purchases.Any(p => p.UserID == uid && p.ContentID == id))
-            {
-                db.Purchases.Add(new Purchase
-                {
-                    UserID = uid,
-                    ContentID = id,
-                    PurchaseDate = DateTime.Now,
-                    PurchasePrice = content.ContentPrice
-                });
-                db.SaveChanges();
-            }
-
-            TempData["Message"] = "Purchase completed. Enjoy watching!";
-            return RedirectToAction("Details", "Home", new { id = id });
+            return RedirectToAction("Checkout", new { type = "content", id = id });
         }
 
-        // Aylik abonelik baslatma (odeme simule edilir)
+        // Aylik abonelik: once odeme sayfasina gider
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult SubscribeNow(long? returnId)
         {
-            long uid = film_diaries.Helpers.AuthHelper.CurrentUserId(User);
+            return RedirectToAction("Checkout", new { type = "subscription", id = returnId });
+        }
+
+        // ---------- Odeme sayfasi (simule edilir, kart bilgisi saklanmaz) ----------
+        [HttpGet]
+        public ActionResult Checkout(string type, long? id)
+        {
+            var vm = BuildCheckout(type, id);
+            if (vm == null) return HttpNotFound();
+            return View(vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Checkout(string type, long? id, string cardName, string cardNumber, string month, string year, string cvv)
+        {
+            long uid = AuthHelper.CurrentUserId(User);
             if (uid == 0) return RedirectToAction("Login", "Account");
+
+            var vm = BuildCheckout(type, id);
+            if (vm == null) return HttpNotFound();
+
+            string digits = new string((cardNumber ?? "").Where(char.IsDigit).ToArray());
+            string cvvDigits = new string((cvv ?? "").Where(char.IsDigit).ToArray());
+            int m, y;
+            bool dateOk = int.TryParse(month, out m) && int.TryParse(year, out y) && m >= 1 && m <= 12
+                          && (y > DateTime.Now.Year || (y == DateTime.Now.Year && m >= DateTime.Now.Month));
+
+            string error = null;
+            if (string.IsNullOrWhiteSpace(cardName)) error = "Please enter the name on the card.";
+            else if (digits.Length != 16) error = "Card number must have 16 digits.";
+            else if (!dateOk) error = "Please choose a valid expiration date.";
+            else if (cvvDigits.Length != 3) error = "CVV must have 3 digits.";
+
+            if (error != null)
+            {
+                ViewBag.Error = error;
+                ViewBag.CardName = cardName;
+                return View(vm);
+            }
+
+            // Odeme basarili sayilir; kart bilgisi hicbir yere kaydedilmez.
+            if (vm.Type == "content")
+            {
+                if (!db.Purchases.Any(p => p.UserID == uid && p.ContentID == vm.ContentId.Value))
+                {
+                    db.Purchases.Add(new Purchase
+                    {
+                        UserID = uid,
+                        ContentID = vm.ContentId.Value,
+                        PurchaseDate = DateTime.Now,
+                        PurchasePrice = vm.Amount
+                    });
+                    db.SaveChanges();
+                }
+                TempData["Message"] = "Payment successful. Enjoy watching!";
+                return RedirectToAction("Details", "Home", new { id = vm.ContentId.Value });
+            }
 
             bool active = db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now);
             if (!active)
             {
-                var sample = db.Subscriptions.FirstOrDefault();
-                decimal fee = sample != null ? sample.MonthlyFee : 99.90m;
-
                 db.Subscriptions.Add(new film_diaries.Models.Subscription
                 {
                     UserID = uid,
                     StartAt = DateTime.Now,
                     EndAt = DateTime.Now.AddMonths(1),
                     CancelledAt = null,
-                    MonthlyFee = fee,
+                    MonthlyFee = vm.Amount,
                     Status = "Active"
                 });
                 db.SaveChanges();
             }
-
-            TempData["Message"] = "Your subscription is active. Enjoy unlimited watching!";
-            if (returnId.HasValue)
-                return RedirectToAction("Details", "Home", new { id = returnId.Value });
+            TempData["Message"] = "Payment successful. Your subscription is active.";
+            if (vm.ContentId.HasValue)
+                return RedirectToAction("Details", "Home", new { id = vm.ContentId.Value });
             return RedirectToAction("Subscription");
+        }
+
+        private CheckoutViewModel BuildCheckout(string type, long? id)
+        {
+            if (type == "content" && id.HasValue)
+            {
+                var c = db.Contents.Find(id.Value);
+                if (c == null) return null;
+                return new CheckoutViewModel
+                {
+                    Type = "content",
+                    ContentId = c.ContentID,
+                    Title = c.ContentTitle,
+                    PosterURL = c.PosterURL,
+                    Description = "One-time purchase",
+                    Amount = c.ContentPrice
+                };
+            }
+            if (type == "subscription")
+            {
+                var sample = db.Subscriptions.FirstOrDefault();
+                return new CheckoutViewModel
+                {
+                    Type = "subscription",
+                    ContentId = id,
+                    Title = "FilmDiaries Premium",
+                    Description = "Monthly subscription, unlimited access to every title",
+                    Amount = sample != null ? sample.MonthlyFee : 99.90m
+                };
+            }
+            return null;
         }
 
         protected override void Dispose(bool disposing)

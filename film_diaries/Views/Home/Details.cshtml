@@ -134,12 +134,7 @@
 
                         @if (isUser)
                         {
-                            using (Html.BeginForm("SubscribeNow", "User", FormMethod.Post))
-                            {
-                                @Html.AntiForgeryToken()
-                                <input type="hidden" name="returnId" value="@Model.ContentID" />
-                                <button type="submit" class="unlock-btn unlock-btn-light">Subscribe and Watch</button>
-                            }
+                            <a class="unlock-btn unlock-btn-light" href="@Url.Action("Checkout", "User", new { type = "subscription", id = Model.ContentID })">Subscribe and Watch</a>
                         }
                         else
                         {
@@ -156,12 +151,7 @@
 
                             @if (isUser)
                             {
-                                using (Html.BeginForm("BuyContent", "User", FormMethod.Post))
-                                {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@Model.ContentID" />
-                                    <button type="submit" class="unlock-btn unlock-btn-green">Pay and Watch</button>
-                                }
+                                <a class="unlock-btn unlock-btn-green" href="@Url.Action("Checkout", "User", new { type = "content", id = Model.ContentID })">Pay and Watch</a>
                             }
                             else
                             {
