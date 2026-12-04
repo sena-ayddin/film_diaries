@@ -1,7 +1,49 @@
-﻿
+﻿@using film_diaries.Models
+@model User
+
 @{
-    ViewBag.Title = "Settings";
+    ViewBag.Title = "Profile - FilmDiaries";
 }
 
-<h2>Settings</h2>
+@section Styles {
+    <link href="~/Content/css/user_settings.css" rel="stylesheet" />
+}
 
+<div class="st-page">
+    @Html.Partial("_SettingsSidebar", "profile")
+
+    <main class="st-main">
+        <h1 class="st-title">Account</h1>
+        <p class="st-caption">Profile</p>
+
+        @Html.Partial("_SettingsAlerts")
+
+        <section class="st-card">
+            <div class="st-bar"></div>
+            @using (Html.BeginForm("UpdateName", "User", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <div class="st-profile">
+                    <div class="st-avatar"><span class="material-symbols-outlined">person</span></div>
+                    <div class="st-profile-fields">
+                        <label for="userName">Profile Name</label>
+                        <input type="text" id="userName" name="userName" value="@Model.UserName" maxlength="100" required />
+                        <p class="st-meta">@Model.UserEmail · member since @Model.CreatedAt.ToString("MMM yyyy")@(Model.Role == "Admin" ? " · Admin" : "")</p>
+                    </div>
+                </div>
+                <div class="st-actions"><button type="submit" class="st-btn">Save Changes</button></div>
+            }
+        </section>
+
+        <p class="st-caption st-gap">Quick Links</p>
+        <section class="st-card">
+            <div class="st-bar"></div>
+            <ul class="st-links">
+                <li><a href="@Url.Action("Subscription", "User")">Subscription</a></li>
+                <li><a href="@Url.Action("MyList", "User")">My List</a></li>
+                <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
+                <li><a href="@Url.Action("Security", "User")">Update Password</a></li>
+            </ul>
+        </section>
+    </main>
+</div>

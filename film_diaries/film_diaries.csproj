@@ -101,6 +101,7 @@
     <Content Include="Content\css\admin_notification.css" />
     <Content Include="Content\css\admin_user.css" />
     <Content Include="Content\css\common.css" />
+    <Content Include="Content\css\user_pages.css" />
     <Content Include="Content\css\user_about_us.css" />
     <Content Include="Content\css\user_checkout.css" />
     <Content Include="Content\css\user_contact_us.css" />
@@ -114,6 +115,7 @@
     <Content Include="Content\css\user_register.css" />
     <Content Include="Content\css\user_search_results.css" />
     <Content Include="Content\css\user_series.css" />
+    <Content Include="Content\css\user_settings.css" />
     <Content Include="Content\css\user_video_player.css" />
     <Content Include="Content\css\user_watchlist.css" />
     <Content Include="Content\css\user_watch_history.css" />
@@ -182,6 +184,7 @@
     <Compile Include="ViewModels\AdminDashboardViewModel.cs" />
     <Compile Include="ViewModels\AdminNotificationViewModels.cs" />
     <Compile Include="ViewModels\AdminUserViewModels.cs" />
+    <Compile Include="ViewModels\UserPageViewModels.cs" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Views\web.config" />
@@ -305,6 +308,10 @@
     <None Include="packages.config" />
     <Content Include="Views\Home\Details.cshtml" />
     <Content Include="Views\Account\ForgotPassword.cshtml" />
+    <Content Include="Views\Shared\_SettingsAlerts.cshtml" />
+    <Content Include="Views\Shared\_SettingsSidebar.cshtml" />
+    <Content Include="Views\User\Subscription.cshtml" />
+    <Content Include="Views\User\Security.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

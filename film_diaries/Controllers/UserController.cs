@@ -4,6 +4,8 @@ using System.Linq;
 using System.Web;
 using System.Web.Mvc;
 using film_diaries.Models;
+using film_diaries.Helpers;
+using film_diaries.ViewModels;
 
 namespace film_diaries.Controllers
 {
@@ -18,32 +20,220 @@ namespace film_diaries.Controllers
             return View();
         }
 
-        // GET: User/MyList (My List)
+        // ---------- My List ----------
         public ActionResult MyList()
         {
-            return View();
+            long uid = AuthHelper.CurrentUserId(User);
+            var list = db.WatchLists.FirstOrDefault(w => w.UserID == uid);
+
+            var contents = new List<Content>();
+            if (list != null)
+            {
+                var ids = db.WatchListItems
+                            .Where(i => i.WatchListID == list.WatchListID)
+                            .OrderByDescending(i => i.AddedAt)
+                            .Select(i => i.ContentID)
+                            .ToList();
+
+                var found = db.Contents.Where(c => ids.Contains(c.ContentID)).ToList();
+                contents = ids.Select(id => found.FirstOrDefault(c => c.ContentID == id))
+                              .Where(c => c != null).ToList();
+            }
+            return View(contents);
         }
 
-        // GET: User/WatchHistory (Watch History)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RemoveFromList(long id)
+        {
+            long uid = AuthHelper.CurrentUserId(User);
+            var list = db.WatchLists.FirstOrDefault(w => w.UserID == uid);
+            if (list != null)
+            {
+                var item = db.WatchListItems.FirstOrDefault(i => i.WatchListID == list.WatchListID && i.ContentID == id);
+                if (item != null)
+                {
+                    db.WatchListItems.Remove(item);
+                    db.SaveChanges();
+                }
+            }
+            return RedirectToAction("MyList");
+        }
+
+        // ---------- Watch History ----------
         public ActionResult WatchHistory()
         {
-            return View();
+            long uid = AuthHelper.CurrentUserId(User);
+            var history = db.WatchHistories.FirstOrDefault(h => h.UserID == uid);
+
+            var rows = new List<HistoryRow>();
+            if (history != null)
+            {
+                var items = db.WatchHistoryItems
+                              .Where(i => i.WatchHistoryID == history.WatchHistoryID)
+                              .OrderByDescending(i => i.LastWatchedAt)
+                              .ToList();
+                var ids = items.Select(i => i.ContentID).ToList();
+                var contents = db.Contents.Where(c => ids.Contains(c.ContentID)).ToList();
+
+                foreach (var it in items)
+                {
+                    var c = contents.FirstOrDefault(x => x.ContentID == it.ContentID);
+                    if (c == null) continue;
+                    int pct = it.Completed ? 100
+                            : (c.ContentDuration > 0 ? (int)Math.Min(100, it.StoppedAt * 100 / c.ContentDuration) : 0);
+                    rows.Add(new HistoryRow { Content = c, Completed = it.Completed, Percent = pct, LastWatchedAt = it.LastWatchedAt });
+                }
+            }
+
+            bool subscribed = db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now);
+            var notifications = db.Notifications
+                                  .Where(n => n.Audience == "General" || n.Audience == "LoggedIn" || (subscribed && n.Audience == "Subscribed"))
+                                  .OrderByDescending(n => n.SendAt)
+                                  .Take(4)
+                                  .ToList();
+
+            var watchedIds = rows.Select(r => r.Content.ContentID).ToList();
+            var recommended = db.Contents
+                                .Where(c => !watchedIds.Contains(c.ContentID) && c.PosterURL != null && c.PosterURL != "")
+                                .OrderByDescending(c => c.ContentReleaseDate)
+                                .Take(3)
+                                .ToList();
+
+            return View(new WatchHistoryPageViewModel { Rows = rows, Notifications = notifications, Recommended = recommended });
         }
 
-        // GET: User/Settings (Settings)
+        // ---------- Settings (Profile) ----------
         public ActionResult Settings()
         {
-            return View();
+            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            if (user == null) return RedirectToAction("Login", "Account");
+            return View(user);
         }
 
-        // GET: User/Subscription (Subscription Page)
+        // ---------- Security ----------
+        public ActionResult Security()
+        {
+            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            if (user == null) return RedirectToAction("Login", "Account");
+            return View(user);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult UpdateName(string userName)
+        {
+            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            userName = (userName ?? "").Trim();
+            if (userName.Length < 3 || userName.Length > 100)
+            {
+                TempData["Error"] = "Username must be between 3 and 100 characters.";
+                return RedirectToAction("Settings");
+            }
+
+            user.UserName = userName;
+            db.SaveChanges();
+            TempData["Message"] = "Your profile has been updated.";
+            return RedirectToAction("Settings");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult UpdateEmail(string email)
+        {
+            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            email = (email ?? "").Trim();
+            if (email.Length == 0 || email.Length > 150 || !email.Contains("@"))
+                TempData["Error"] = "Please enter a valid email address.";
+            else if (db.Users.Any(u => u.UserEmail == email && u.UserID != user.UserID))
+                TempData["Error"] = "This email is already registered.";
+            else
+            {
+                user.UserEmail = email;
+                db.SaveChanges();
+                TempData["Message"] = "Your email has been updated.";
+            }
+            return RedirectToAction("Security");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+        {
+            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            if (user == null) return RedirectToAction("Login", "Account");
+
+            if (!PasswordHasher.Verify(currentPassword ?? "", user.UserPasswordHash))
+                TempData["Error"] = "Current password is incorrect.";
+            else if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 4)
+                TempData["Error"] = "New password must be at least 4 characters.";
+            else if (newPassword != confirmPassword)
+                TempData["Error"] = "New passwords do not match.";
+            else
+            {
+                user.UserPasswordHash = PasswordHasher.Hash(newPassword);
+                db.SaveChanges();
+                TempData["Message"] = "Your password has been changed.";
+            }
+            return RedirectToAction("Security");
+        }
+
+        // ---------- Subscription ----------
         public ActionResult Subscription()
         {
-            // Aylık Abonelik Ücreti
-            var sampleSub = db.Subscriptions.FirstOrDefault();
-            ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
+            long uid = AuthHelper.CurrentUserId(User);
 
-            return View();
+            var active = db.Subscriptions
+                           .Where(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now)
+                           .OrderByDescending(s => s.StartAt)
+                           .FirstOrDefault();
+            var sample = db.Subscriptions.FirstOrDefault();
+
+            var purchases = db.Purchases.Where(p => p.UserID == uid).OrderByDescending(p => p.PurchaseDate).ToList();
+            var pIds = purchases.Select(p => p.ContentID).ToList();
+            var pContents = db.Contents.Where(c => pIds.Contains(c.ContentID)).ToList();
+
+            var rows = new List<PurchaseRow>();
+            foreach (var p in purchases)
+            {
+                var c = pContents.FirstOrDefault(x => x.ContentID == p.ContentID);
+                if (c != null)
+                    rows.Add(new PurchaseRow { Content = c, PurchaseDate = p.PurchaseDate, Price = p.PurchasePrice });
+            }
+
+            var posters = db.Contents
+                            .Where(c => c.PosterURL != null && c.PosterURL != "")
+                            .OrderByDescending(c => c.ContentReleaseDate)
+                            .Take(3)
+                            .ToList();
+
+            return View(new SubscriptionPageViewModel
+            {
+                Active = active,
+                Posters = posters,
+                Purchases = rows,
+                MonthlyFee = active != null ? active.MonthlyFee : (sample != null ? sample.MonthlyFee : 99.90m)
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CancelSubscription()
+        {
+            long uid = AuthHelper.CurrentUserId(User);
+            var subs = db.Subscriptions.Where(s => s.UserID == uid && s.Status == "Active").ToList();
+            foreach (var s in subs)
+            {
+                s.Status = "Cancelled";
+                s.CancelledAt = DateTime.Now;
+            }
+            db.SaveChanges();
+            TempData["Message"] = "Your subscription has been cancelled.";
+            return RedirectToAction("Subscription");
         }
 
         // Detay sayfasindaki "Add to My List" butonu (ekle / cikar)
@@ -130,6 +320,7 @@ namespace film_diaries.Controllers
                 return RedirectToAction("Details", "Home", new { id = returnId.Value });
             return RedirectToAction("Subscription");
         }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)

@@ -1,7 +1,62 @@
-﻿@{
-    ViewBag.Title = "Movies - FilmDiaries";
+﻿@using film_diaries.Models
+@model IEnumerable<Content>
+
+@{
+    ViewBag.Title = "Movies";
+    string currentFilter = ViewBag.Filter as string ?? "All";
+    string fallbackPoster = Url.Content("~/Content/images/placeholder.png");
 }
 
-    <a href="@Url.Action("Index", "Home")" class="back-btn">← Back to Home Page</a>
+@section Styles {
+    <link rel="stylesheet" href="~/Content/css/user_layout.css" />
+}
 
-    
+<main class="catalog-page">
+    <div class="catalog-header">
+        <h1>Movies</h1>
+        <div class="catalog-filters">
+            <a href="@Url.Action("Index", "Movies", new { filter = "All" })"
+               class="filter-btn @(string.Equals(currentFilter, "All", StringComparison.OrdinalIgnoreCase) ? "active" : "")">All</a>
+            <a href="@Url.Action("Index", "Movies", new { filter = "Animation" })"
+               class="filter-btn @(string.Equals(currentFilter, "Animation", StringComparison.OrdinalIgnoreCase) ? "active" : "")">Animation</a>
+            <a href="@Url.Action("Index", "Movies", new { filter = "Sci-Fi" })"
+               class="filter-btn @(string.Equals(currentFilter, "Sci-Fi", StringComparison.OrdinalIgnoreCase) || string.Equals(currentFilter, "Science Fiction", StringComparison.OrdinalIgnoreCase) ? "active" : "")">Sci-Fi</a>
+            <a href="@Url.Action("Index", "Movies", new { filter = "Action" })"
+               class="filter-btn @(string.Equals(currentFilter, "Action", StringComparison.OrdinalIgnoreCase) ? "active" : "")">Action</a>
+            <a href="@Url.Action("Index", "Movies", new { filter = "Fantasy" })"
+               class="filter-btn @(string.Equals(currentFilter, "Fantasy", StringComparison.OrdinalIgnoreCase) ? "active" : "")">Fantasy</a>
+            <a href="@Url.Action("Index", "Movies", new { filter = "Comedy" })"
+               class="filter-btn @(string.Equals(currentFilter, "Comedy", StringComparison.OrdinalIgnoreCase) ? "active" : "")">Comedy</a>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="catalog-grid">
+            @foreach (var item in Model)
+            {
+                string posterSrc = string.IsNullOrWhiteSpace(item.PosterURL)
+                    ? fallbackPoster
+                    : (item.PosterURL.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? item.PosterURL : Url.Content(item.PosterURL));
+
+                <a href="@Url.Action("Details", "Home", new { id = item.ContentID })" class="content-card">
+                    <div class="content-poster">
+                        <img src="@posterSrc" alt="@item.ContentTitle" />
+                    </div>
+                    <div class="content-info">
+                        <h3 class="content-title">@item.ContentTitle</h3>
+                        <span class="content-meta">
+                            @item.ContentReleaseDate.Year.ToString()
+                        </span>
+                    </div>
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="catalog-empty">
+            <p>No movies found for "@currentFilter".</p>
+        </div>
+    }
+</main>

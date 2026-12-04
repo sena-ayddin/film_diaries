@@ -1,0 +1,8 @@
+﻿@if (TempData["Message"] != null)
+{
+    <div class="st-alert st-alert-ok">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="st-alert st-alert-error">@TempData["Error"]</div>
+}
