@@ -104,38 +104,40 @@
                         @foreach (var s in episodes.GroupBy(e => e.SeasonNumber).OrderBy(g => g.Key))
                         {
                             var seasonEpisodes = s.OrderBy(e => e.EpisodeNumber).ToList();
-                            <div class="season-block">
-                                <button type="button" class="season-header" aria-expanded="false">
+                            <details class="season-block">
+                                <summary class="season-header">
                                     <span>Season @s.Key</span>
                                     <span class="season-meta">
                                         @seasonEpisodes.Count episodes
                                         <span class="material-symbols-outlined season-chevron">expand_more</span>
                                     </span>
-                                </button>
-                                @for (int i = 0; i < seasonEpisodes.Count; i++)
-                                        {
-                                            var ep = seasonEpisodes[i];
-                                            int epNum = ep.EpisodeNumber > 0 ? ep.EpisodeNumber : (i + 1);
-                                            string epQuery = (Model.ContentTitle ?? "").Trim() + " season " + s.Key + " episode " + epNum;
-                                            string episodeWatchUrl = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(epQuery);
-                                            <li>
-                                                @if (hasAccess)
-                                                {
-                                                    <a class="episode-link" href="@episodeWatchUrl" target="_blank" rel="noopener noreferrer">
-                                                        <span>Episode @epNum</span>
-                                                        <span class="episode-play-tag">Play</span>
-                                                    </a>
-                                                }
-                                                else
-                                                {
-                                                    <span class="episode-link episode-locked">
-                                                        <span>Episode @epNum</span>
-                                                        <span class="episode-play-tag">Locked</span>
-                                                    </span>
-                                                }
-                                            </li>
-                                        }
-                            </div>
+                                </summary>
+                                <ul class="episode-list">
+                                    @for (int i = 0; i < seasonEpisodes.Count; i++)
+                                    {
+                                        var ep = seasonEpisodes[i];
+                                        int epNum = ep.EpisodeNumber > 0 ? ep.EpisodeNumber : (i + 1);
+                                        string epQuery = (Model.ContentTitle ?? "").Trim() + " season " + s.Key + " episode " + epNum;
+                                        string episodeWatchUrl = "https://www.youtube.com/results?search_query=" + Uri.EscapeDataString(epQuery);
+                                        <li>
+                                            @if (hasAccess)
+                                            {
+                                                <a class="episode-link" href="@episodeWatchUrl" target="_blank" rel="noopener noreferrer">
+                                                    <span>Episode @epNum</span>
+                                                    <span class="episode-play-tag">Play</span>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <span class="episode-link episode-locked">
+                                                    <span>Episode @epNum</span>
+                                                    <span class="episode-play-tag">Locked</span>
+                                                </span>
+                                            }
+                                        </li>
+                                    }
+                                </ul>
+                            </details>
                         }
                     </div>
                 }
