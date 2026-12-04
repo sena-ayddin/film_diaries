@@ -6,7 +6,7 @@
 
     <div class="field-row">
         <label>User Id:</label>
-        <input class="field-input" value="@Model.UserId" readonly tabindex="-1" />
+        <input class="field-input" value="@(Model.UserId < 0 ? "A" + (-Model.UserId) : Model.UserId.ToString())" readonly tabindex="-1" />
     </div>
 
     <div class="field-row">
@@ -42,9 +42,10 @@
         <input class="field-input" value="@Model.RentedContentCount" readonly tabindex="-1" />
     </div>
     <div class="field-row">
-        <label>Role:</label>
-        <input class="field-input" value="@Model.Role" readonly tabindex="-1" />
+        @Html.LabelFor(m => m.Role, "Role:")
+        @Html.DropDownListFor(m => m.Role, new SelectList(new[] { "User", "Admin" }, Model.Role), new { @class = "field-input" })
     </div>
+    @Html.ValidationMessageFor(m => m.Role, "", new { @class = "field-error" })
 
     <div class="rental-label">Rental Contents:</div>
     <div class="rental-grid">
@@ -63,7 +64,12 @@
 
     <div class="panel-actions">
         <button type="submit" class="admin-btn">Save Changes</button>
-        <button type="submit" class="admin-btn cancel" formaction="@Url.Action("Delete")"
-                onclick="return confirm('Delete this user and their rentals? This cannot be undone.');">Delete User</button>
+        @if (Model.UserId > 0)
+        {
+            <button type="submit" class="admin-btn cancel" formaction="@Url.Action("Delete")"
+                    onclick="return confirm('Delete this user and their rentals? This cannot be undone.');">
+                Delete User
+            </button>
+        }
     </div>
 }

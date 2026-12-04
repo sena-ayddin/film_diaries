@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web.Mvc;
 using film_diaries.Models;
 using System.Net;
+using film_diaries.Helpers;
 
 namespace film_diaries.Controllers
 {
@@ -169,6 +170,41 @@ namespace film_diaries.Controllers
                                      .ThenBy(e => e.EpisodeNumber)
                                      .ToList();
             }
+            // --- Details sayfasi icin ek veriler ---
+            long uid = AuthHelper.CurrentUserId(User);
+            ViewBag.IsUser = uid != 0;
+
+            var sampleSub = db.Subscriptions.FirstOrDefault();
+            ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
+
+            bool inList = false;
+            bool hasAccess = content.ContentAccessType == "Free";
+            if (uid != 0)
+            {
+                var list = db.WatchLists.FirstOrDefault(w => w.UserID == uid);
+                if (list != null)
+                    inList = db.WatchListItems.Any(i => i.WatchListID == list.WatchListID && i.ContentID == id);
+
+                if (db.Purchases.Any(p => p.UserID == uid && p.ContentID == id))
+                    hasAccess = true;
+
+                if (content.ContentAccessType == "Subscription" &&
+                    db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now))
+                    hasAccess = true;
+            }
+            ViewBag.InWatchList = inList;
+            ViewBag.HasAccess = hasAccess;
+
+            var sameGenreContentIds = db.ContentGenres
+                                        .Where(cg => genreIds.Contains(cg.GenreID) && cg.ContentID != id)
+                                        .Select(cg => cg.ContentID)
+                                        .Distinct()
+                                        .ToList();
+            ViewBag.Recommended = db.Contents
+                                    .Where(c => sameGenreContentIds.Contains(c.ContentID))
+                                    .OrderByDescending(c => c.ContentReleaseDate)
+                                    .Take(6)
+                                    .ToList();
 
             return View(content);
         }

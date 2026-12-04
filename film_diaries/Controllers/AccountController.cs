@@ -29,6 +29,7 @@ namespace film_diaries.Controllers
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
+            LoadTopContents();
             if (Request.IsAuthenticated)
             {
                 if (string.IsNullOrEmpty(returnUrl))
@@ -46,6 +47,7 @@ namespace film_diaries.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Login(LoginViewModel model, string returnUrl)
         {
+            LoadTopContents();
             ViewBag.ReturnUrl = returnUrl;
 
             if (!ModelState.IsValid)
@@ -82,6 +84,7 @@ namespace film_diaries.Controllers
         [AllowAnonymous]
         public ActionResult Register()
         {
+            LoadTopContents();
             if (Request.IsAuthenticated)
                 return RedirectToAction("Index", "Home");
 
@@ -93,6 +96,7 @@ namespace film_diaries.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Register(RegisterViewModel model)
         {
+            LoadTopContents();
             if (!string.IsNullOrEmpty(model.Email))
             {
                 string email = model.Email.Trim();
@@ -123,6 +127,36 @@ namespace film_diaries.Controllers
             return RedirectToAction("Index", "Home");
         }
 
+        // Login sayfasinin arka planindaki "en cok izlenenler" afisleri
+        private void LoadTopContents()
+        {
+            var topIds = db.WatchHistoryItems
+                           .GroupBy(w => w.ContentID)
+                           .OrderByDescending(g => g.Count())
+                           .Select(g => g.Key)
+                           .Take(21)
+                           .ToList();
+
+            var list = db.Contents
+                         .Where(c => topIds.Contains(c.ContentID) && c.PosterURL != null && c.PosterURL != "")
+                         .ToList()
+                         .OrderBy(c => topIds.IndexOf(c.ContentID))
+                         .ToList();
+
+            if (list.Count < 21)
+            {
+                int need = 21 - list.Count;
+                var more = db.Contents
+                             .Where(c => c.PosterURL != null && c.PosterURL != "" && !topIds.Contains(c.ContentID))
+                             .OrderByDescending(c => c.ContentReleaseDate)
+                             .Take(need)
+                             .ToList();
+                list.AddRange(more);
+            }
+
+            ViewBag.TopContents = list;
+        }
+
         public ActionResult Logout()
         {
             FormsAuthentication.SignOut();
@@ -131,49 +165,18 @@ namespace film_diaries.Controllers
             return RedirectToAction("Index", "Home");
         }
 
-        [HttpGet]
+        [AllowAnonymous]
         public ActionResult ForgotPassword()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         [ValidateAntiForgeryToken]
         public ActionResult ForgotPassword(string email)
         {
-            if (!string.IsNullOrEmpty(email))
-            {
-                var user = db.Users.FirstOrDefault(u => u.UserEmail == email);
-                if (user != null)
-                {
-                    var rng = new Random();
-                    string randomPassword = rng.Next(100000, 999999).ToString();
-
-                    user.UserPasswordHash = randomPassword;
-
-                    db.SaveChanges();
-                }
-            }
-
-            return View();
-        }
-
-        [HttpGet]
-        public ActionResult ForgotPasswordResetCode(string email, string resetCode)
-        {
-            if (!string.IsNullOrEmpty(email) && !string.IsNullOrEmpty(resetCode))
-            {
-                var user = db.Users.FirstOrDefault(u =>
-                    u.UserEmail == email &&
-                    u.UserPasswordHash != null &&
-                    u.UserPasswordHash.Contains(resetCode));
-
-                if (user != null)
-                {
-                    return View(user);
-                }
-            }
-
+            ViewBag.Sent = true;
             return View();
         }
 

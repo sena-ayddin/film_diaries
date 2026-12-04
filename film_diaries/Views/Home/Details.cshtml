@@ -1,0 +1,198 @@
+﻿@using film_diaries.Models
+@model Content
+
+@{
+    ViewBag.Title = Model.ContentTitle + " - FilmDiaries";
+
+    var genres = ViewBag.Genres as List<Genre> ?? new List<Genre>();
+    var episodes = ViewBag.Episodes as List<Episode>;
+    var recommended = ViewBag.Recommended as List<Content>;
+
+    bool isUser = ViewBag.IsUser != null && (bool)ViewBag.IsUser;
+    bool hasAccess = ViewBag.HasAccess != null && (bool)ViewBag.HasAccess;
+    bool inList = ViewBag.InWatchList != null && (bool)ViewBag.InWatchList;
+    decimal monthlyPrice = ViewBag.MonthlyPrice != null ? (decimal)ViewBag.MonthlyPrice : 99.90m;
+
+    string loginUrl = Url.Action("Login", "Account", new { returnUrl = Request.Url.PathAndQuery });
+    string kind = Model.ContentType == "Series" ? "series" : "movie";
+    int hours = Model.ContentDuration / 60;
+    int minutes = Model.ContentDuration % 60;
+    string duration = (hours > 0 ? hours + "h " : "") + minutes + "m";
+    string poster = string.IsNullOrEmpty(Model.PosterURL) ? null : Url.Content(Model.PosterURL);
+}
+
+@section Styles {
+    <link href="~/Content/css/user_content_info.css" rel="stylesheet" />
+}
+
+<div class="details-page">
+
+    <!-- hero afis -->
+    <div class="details-hero">
+        @if (poster != null)
+        {
+            <img src="@poster" alt="@Model.ContentTitle" />
+        }
+    </div>
+
+    <div class="details-body">
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="details-flash">@TempData["Message"]</div>
+        }
+
+        <!-- baslik, aciklama ve bilgiler -->
+        <div class="details-top">
+            <div>
+                <div class="details-title-row">
+                    <h1 class="details-title">@Model.ContentTitle</h1>
+
+                    @if (isUser)
+                    {
+                        using (Html.BeginForm("ToggleWatchList", "User", FormMethod.Post, new { @class = "details-listform" }))
+                        {
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.ContentID" />
+                            <button type="submit" class="details-listbtn @(inList ? "in-list" : "")" title="@(inList ? "Remove from My List" : "Add to My List")">
+                                <span class="material-symbols-outlined">bookmark</span>
+                                @(inList ? "In My List" : "Add to My List")
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        <a class="details-listbtn" href="@loginUrl">
+                            <span class="material-symbols-outlined">bookmark</span>
+                            Add to My List
+                        </a>
+                    }
+                </div>
+
+                <h2 class="details-about-title">About the @kind</h2>
+                <p class="details-about">@Model.ContentDescription</p>
+            </div>
+
+            <div class="details-info">
+                <p class="details-info-line">@Model.ContentType · @Model.ContentReleaseDate.Year · @duration</p>
+                @if (!string.IsNullOrEmpty(Model.StudioName))
+                {
+                    <p class="details-info-line">Studio: <span class="details-info-value">@Model.StudioName</span></p>
+                }
+                @if (genres.Any())
+                {
+                    <div class="details-genres">
+                        @foreach (var g in genres)
+                        {
+                            <span class="details-chip">@g.GenreName</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- alt bolum: sol bilgi paneli, sag erisim paneli -->
+        <div class="details-lower">
+
+            <div class="details-panel">
+                @if (episodes != null && episodes.Any())
+                {
+                    <h3 class="details-panel-title">Seasons</h3>
+                    <ul class="details-list">
+                        @foreach (var s in episodes.GroupBy(e => e.SeasonNumber))
+                        {
+                            <li><span>Season @s.Key</span><span>@s.Count() episodes</span></li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <h3 class="details-panel-title">Good to know</h3>
+                    <ul class="details-list">
+                        <li><span>Released</span><span>@Model.ContentReleaseDate.ToString("dd MMM yyyy")</span></li>
+                        <li><span>Duration</span><span>@duration</span></li>
+                        <li><span>Access</span><span>@(Model.ContentAccessType == "Rent" ? "One-time purchase" : Model.ContentAccessType)</span></li>
+                    </ul>
+                }
+            </div>
+
+            <div class="details-panel unlock-box">
+                @if (hasAccess)
+                {
+                    <h3 class="unlock-title">You have access</h3>
+                    <p class="unlock-sub">This @kind is unlocked for your account. Enjoy watching!</p>
+                }
+                else
+                {
+                    <h3 class="unlock-title">Unlock this @kind</h3>
+                    <p class="unlock-sub">Choose how you want to access Premium content.</p>
+
+                    <div class="unlock-card unlock-sub-card">
+                        <h4>Monthly Subscription</h4>
+                        <p>Unlimited access to every premium movie. Cancel any time.</p>
+                        <span class="unlock-price">@monthlyPrice.ToString("0.00")₺ per month</span>
+
+                        @if (isUser)
+                        {
+                            using (Html.BeginForm("SubscribeNow", "User", FormMethod.Post))
+                            {
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="returnId" value="@Model.ContentID" />
+                                <button type="submit" class="unlock-btn unlock-btn-light">Subscribe and Watch</button>
+                            }
+                        }
+                        else
+                        {
+                            <a class="unlock-btn unlock-btn-light" href="@loginUrl">Subscribe and Watch</a>
+                        }
+                    </div>
+
+                    if (Model.ContentPrice > 0)
+                    {
+                        <div class="unlock-card unlock-once-card">
+                            <h4>One Time Purchase</h4>
+                            <p>Pay once to rent Premium Movies only.</p>
+                            <span class="unlock-price">@Model.ContentPrice.ToString("0.00")₺ one time.</span>
+
+                            @if (isUser)
+                            {
+                                using (Html.BeginForm("BuyContent", "User", FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.ContentID" />
+                                    <button type="submit" class="unlock-btn unlock-btn-green">Pay and Watch</button>
+                                }
+                            }
+                            else
+                            {
+                                <a class="unlock-btn unlock-btn-green" href="@loginUrl">Pay and Watch</a>
+                            }
+                        </div>
+                    }
+
+                    <p class="unlock-note">Free titles never need a payment. You can change or cancel your plan from your account.</p>
+                }
+            </div>
+        </div>
+
+        <!-- onerilenler -->
+        @if (recommended != null && recommended.Any())
+        {
+            <div class="details-rec">
+                <h3 class="details-rec-title">Recommended only for you</h3>
+                <div class="details-rec-grid">
+                    @foreach (var item in recommended)
+                    {
+                        <a class="details-rec-card" href="@Url.Action("Details", "Home", new { id = item.ContentID })" title="@item.ContentTitle">
+                            @if (!string.IsNullOrEmpty(item.PosterURL))
+                            {
+                                <img src="@Url.Content(item.PosterURL)" alt="@item.ContentTitle" />
+                            }
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

@@ -1,9 +1,12 @@
 @model IEnumerable<film_diaries.ViewModels.UserRowViewModel>
 @foreach (var u in Model)
 {
+    var shownId = u.IsAdmin ? "A" + (-u.UserId) : u.UserId.ToString();
+    var sortId = u.IsAdmin ? 1000000 - u.UserId : u.UserId;
     <tr data-id="@u.UserId" tabindex="0">
-        <td data-v="@u.UserId">@u.UserId</td>
-        <td data-v="@u.UserName">@u.UserName</td>
+        <td data-v="@sortId">@shownId</td>
+        <td data-v="@u.UserName">@u.UserName @if (u.IsAdmin)
+        {<span class="role-tag">(Admin)</span>}</td>
         <td data-v="@(u.SubscriptionStart.HasValue ? u.SubscriptionStart.Value.ToString("yyyyMMdd") : "")">@(u.SubscriptionStart.HasValue ? u.SubscriptionStart.Value.ToString("dd.MM.yyyy") : "-")</td>
         <td data-v="@(u.SubscriptionEnd.HasValue ? u.SubscriptionEnd.Value.ToString("yyyyMMdd") : "")">@(u.SubscriptionEnd.HasValue ? u.SubscriptionEnd.Value.ToString("dd.MM.yyyy") : "-")</td>
     </tr>
