@@ -17,4 +17,50 @@
             <div class="register-shape register-shape-beige"></div>
         </div>
         <h1>Start your own film diary today.</h1>
-        <p>Create a free account to build your watchlist, follow
+        <p>Create a free account to build your watchlist, follow what you watch and rent or buy the titles you want.</p>
+    </section>
+
+    <section class="register-right">
+        <div class="register-form-container">
+            <h2>Sign up</h2>
+            <p class="register-subtitle">Create your account and start building your watchlist.</p>
+
+            @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { autocomplete = "off" }))
+            {
+                @Html.AntiForgeryToken()
+                @Html.ValidationSummary(true)
+
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.UserName)
+                    @Html.TextBoxFor(m => m.UserName, new { placeholder = "Your name" })
+                    @Html.ValidationMessageFor(m => m.UserName, "", new { @class = "register-validation" })
+                </div>
+
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.Email)
+                    @Html.TextBoxFor(m => m.Email, new { placeholder = "example@mail.com" })
+                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "register-validation" })
+                </div>
+
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.Password)
+                    @Html.PasswordFor(m => m.Password, new { placeholder = "At least 4 characters" })
+                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "register-validation" })
+                </div>
+
+                <div class="register-form-group">
+                    @Html.LabelFor(m => m.ConfirmPassword)
+                    @Html.PasswordFor(m => m.ConfirmPassword, new { placeholder = "Repeat your password" })
+                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "register-validation" })
+                </div>
+
+                <button type="submit" class="register-submit">Sign up</button>
+
+                <p class="register-login">
+                    Already have an account? @Html.ActionLink("Log in", "Login", "Account")
+                </p>
+            }
+        </div>
+    </section>
+
+</div>
