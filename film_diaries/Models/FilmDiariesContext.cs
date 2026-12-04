@@ -160,7 +160,7 @@ namespace film_diaries.Models
             
             // Diziler
             AddContentItem("The Queen's Gambit", 55, "Orphaned at the tender age of nine, prodigious introvert Beth Harmon discovers and masters the game of chess in 1960s USA.", "Series", "Subscription", 2020, 10, 23, "~/Content/images/yatay/Series_The_Queens_Gambit.webp", "Flitcraft, Netflix", 0m, new[] { "Historical", "Biopic", "Drama" }, new[] { 7 });
-            AddContentItem("The Lord of the Rings: The Rings of Power", 65, "Epic drama set thousands of years before the events of J.R.R. Tolkien's The Hobbit and The Lord of the Rings.", "Series", "Subscription", 2022, 9, 1, "~/Content/images/yatay/The_Hobbit_An_Unexpected_Journey.webp", "Amazon Studios", 0m, new[] { "Fantasy", "Adventure", "Drama" }, new[] { 8, 8 });
+            AddContentItem("The Lord of the Rings: The Rings of Power", 65, "Epic drama set thousands of years before the events of J.R.R. Tolkien's The Hobbit and The Lord of the Rings.", "Series", "Subscription", 2022, 9, 1, "~/Content/images/yatay/The_Lord_of_the_Rings_The_Rings_of_Power.webp", "Amazon Studios", 0m, new[] { "Fantasy", "Adventure", "Drama" }, new[] { 8, 8 });
             AddContentItem("Arcane", 42, "Set in Utopian Piltover and the oppressed underground of Zaun, the story follows the origins of two iconic League of Legends champions.", "Series", "Subscription", 2021, 11, 6, "~/Content/images/yatay/Series_Arcane.webp", "Fortiche, Riot Games", 0m, new[] { "Animation", "Action", "Fantasy" }, new[] { 9, 9 });
             AddContentItem("Avatar: The Last Airbender", 24, "In a war-torn world of elemental magic, a young boy reawakens to undertake a dangerous mystic quest to fulfill his destiny as the Avatar.", "Series", "Subscription", 2005, 2, 21, "~/Content/images/yatay/Series_Avatar_The_Last_Airbender.webp", "Nickelodeon", 0m, new[] { "Animation", "Adventure", "Fantasy" }, new[] { 20, 20, 21 });
             AddContentItem("Stranger Things", 50, "When a young boy vanishes, a small town uncovers a mystery involving secret experiments, terrifying supernatural forces and one strange little girl.", "Series", "Subscription", 2016, 7, 15, "~/Content/images/yatay/Series_Stranger_Things.webp", "21 Laps Entertainment, Netflix", 0m, new[] { "Science Fiction", "Horror", "Drama" }, new[] { 8, 9, 8, 9 });
@@ -191,9 +191,17 @@ namespace film_diaries.Models
                     UserName = names[i],
                     UserEmail = "user" + (i + 1) + "@example.com",
                     UserPasswordHash = hash,
+                    Role = "User",
                     CreatedAt = DateTime.Now.AddDays(-30 * (i + 1))
                 });
-            ctx.Admins.Add(new Admin { AdminName = "Admin", AdminEmail = "admin@example.com", AdminPasswordHash = hash });
+            ctx.Users.Add(new User
+                { 
+                    UserName = "Admin",
+                    UserEmail = "admin@example.com",
+                    UserPasswordHash = hash,
+                    Role = "Admin",
+                    CreatedAt = DateTime.Now.AddYears(-1)
+                });
             ctx.SaveChanges();
 
             // 5. Abonelikler ve Satın Almalar (Subscriptions & Purchases)
@@ -255,7 +263,7 @@ namespace film_diaries.Models
             ctx.SaveChanges();
 
             // 7. Bildirimler (Notifications & UserNotifications)
-            int adminId = ctx.Admins.First().AdminID;
+            int adminId = (int)ctx.Users.First(u => u.Role == "Admin").UserID;
             var n1 = new Notification { AdminID = adminId, Title = "Welcome to FilmDiaries", Message = "Thanks for joining us. Enjoy the catalog!", SendAt = DateTime.Now.AddDays(-5), Audience = "General" };
             var n2 = new Notification { AdminID = adminId, Title = "New releases this week", Message = "Check out the newest movies and series.", SendAt = DateTime.Now.AddDays(-2), Audience = "LoggedIn" };
             var n3 = new Notification { AdminID = adminId, Title = "Subscriber bonus", Message = "Subscribers get early access to new series.", SendAt = DateTime.Now.AddDays(-1), Audience = "Subscribed" };
