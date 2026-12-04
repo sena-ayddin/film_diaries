@@ -180,13 +180,6 @@ namespace film_diaries.Models
 
             // 3. Diziler için Sezon ve Bölümler (Episodes)
             var contents = ctx.Contents.OrderBy(c => c.ContentID).ToList();
-            foreach (var sc in contents.Where(c => c.ContentType == "Series"))
-            {
-                int[] perSeason = { 4, 3 };
-                for (int s = 0; s < perSeason.Length; s++)
-                    for (int e = 1; e <= perSeason[s]; e++)
-                        ctx.Episodes.Add(new Episode { ContentID = sc.ContentID, SeasonNumber = s + 1, EpisodeNumber = e });
-            }
 
             // 4. Kullanıcılar ve Admin (Users & Admins)
             string hash = PasswordHasher.Hash("Password1");
