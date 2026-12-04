@@ -7,3 +7,414 @@
    Yükleme    : @section Styles { <link href="~/Content/css/user_login.css" rel="stylesheet" /> }
    Not        : common.css (reset, body) ve user_layout.css (nav, footer, .back-btn) Layout'ta zaten yüklenir; buraya sadece bu sayfaya özel stiller yazılır.
    ========================================================== */
+
+/* =========================
+   GENEL LOGIN ALANI
+   ========================= */
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background-color: #444341;
+    color: #f3f0e9;
+    font-family: 'Courier New', monospace;
+}
+
+
+/* =========================
+   SOL TANITIM ALANI
+   ========================= */
+
+.login-left {
+    background-color: #5b5a58;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 8.8%;
+}
+
+.login-illustration {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    height: 370px;
+    margin-bottom: 35px;
+}
+
+.login-shape {
+    width: 31%;
+    border-radius: 27px;
+}
+
+.login-shape-blue {
+    height: 267px;
+    background-color: #216c8b;
+    align-self: flex-end;
+}
+
+.login-shape-purple {
+    height: 267px;
+    background-color: #923d9a;
+    align-self: flex-start;
+}
+
+.login-shape-beige {
+    height: 267px;
+    background-color: #e3c7aa;
+    align-self: center;
+}
+
+.login-left h1 {
+    font-size: clamp(28px, 3vw, 43px);
+    line-height: 1.15;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 0 0 35px;
+    max-width: 580px;
+}
+
+.login-left p {
+    color: #aaa7a1;
+    font-size: 18px;
+    line-height: 1.7;
+    font-weight: 600;
+    max-width: 510px;
+    margin: 0;
+}
+
+
+/* =========================
+   SAĞ GİRİŞ FORMU
+   ========================= */
+
+.login-right {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 130px 7%;
+    background-color: #444341;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 620px;
+}
+
+    .login-form-container h2 {
+        color: #f3f0e9;
+        font-size: 43px;
+        font-weight: 700;
+        margin: 0 0 15px;
+    }
+
+.login-subtitle {
+    color: #aaa7a1;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 37px;
+}
+
+
+/* =========================
+   INPUT ALANLARI
+   ========================= */
+
+.login-form-group {
+    margin-bottom: 42px;
+}
+
+    .login-form-group label {
+        display: block;
+        color: #d1ccc5;
+        font-size: 17px;
+        font-weight: 600;
+        margin: 0 0 5px 14px;
+    }
+
+    .login-form-group input {
+        width: 100%;
+        height: 50px;
+        padding: 0 15px;
+        border: 1px solid transparent;
+        border-radius: 15px;
+        outline: none;
+        background-color: #30302f;
+        color: #f3f0e9;
+        font-family: inherit;
+        font-size: 17px;
+        font-weight: 600;
+        box-sizing: border-box;
+        transition: border-color .2s, background-color .2s;
+    }
+
+        .login-form-group input::placeholder {
+            color: #96938e;
+            opacity: 1;
+        }
+
+        .login-form-group input:focus {
+            border-color: #568b1d;
+            background-color: #353533;
+        }
+
+
+/* =========================
+   ŞİFREMİ UNUTTUM
+   ========================= */
+
+.login-password-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.forgot-password {
+    color: #568e1c;
+    text-decoration: none;
+    font-size: 17px;
+    font-weight: 700;
+    margin-right: 15px;
+    transition: color .2s;
+}
+
+    .forgot-password:hover {
+        color: #79b82b;
+        text-decoration: underline;
+    }
+
+
+/* =========================
+   BENİ HATIRLA
+   ========================= */
+
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: -2px 0 38px;
+}
+
+    .login-remember input[type="checkbox"] {
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        accent-color: #568b1d;
+        cursor: pointer;
+    }
+
+    .login-remember label {
+        color: #d1ccc5;
+        font-size: 17px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+
+/* =========================
+   GİRİŞ BUTONU
+   ========================= */
+
+.login-submit {
+    width: 100%;
+    min-height: 70px;
+    border: none;
+    border-radius: 16px;
+    background-color: #568b1d;
+    color: #f7f4ed;
+    font-family: inherit;
+    font-size: 21px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .25s, transform .2s;
+}
+
+    .login-submit:hover {
+        background-color: #679e25;
+        transform: translateY(-2px);
+    }
+
+    .login-submit:active {
+        transform: translateY(0);
+    }
+
+
+/* =========================
+   HESAP OLUŞTUR
+   ========================= */
+
+.login-register {
+    margin-top: 18px;
+    text-align: center;
+    color: #aaa7a1;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+    .login-register a {
+        color: #f3f0e9;
+        text-decoration: none;
+        transition: color .2s;
+    }
+
+        .login-register a:hover {
+            color: #75a932;
+            text-decoration: underline;
+        }
+
+
+/* =========================
+   VALIDATION MESAJLARI
+   ========================= */
+
+.login-validation {
+    display: block;
+    color: #e58b7e;
+    font-size: 13px;
+    margin: 6px 0 0 14px;
+}
+
+.login-form-group input.input-validation-error {
+    border-color: #c65b50;
+}
+
+.validation-summary-errors {
+    color: #e58b7e;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+
+/* =========================
+   RESPONSIVE TASARIM
+   ========================= */
+
+@media (max-width: 1000px) {
+
+    .login-left {
+        padding: 40px 7%;
+    }
+
+    .login-right {
+        padding: 100px 7%;
+    }
+
+    .login-form-container h2 {
+        font-size: 35px;
+    }
+
+    .login-left h1 {
+        font-size: 32px;
+    }
+
+    .login-illustration {
+        height: 300px;
+    }
+
+    .login-shape {
+        height: 220px;
+    }
+}
+
+
+@media (max-width: 768px) {
+
+    .login-page {
+        grid-template-columns: 1fr;
+    }
+
+    .login-left {
+        min-height: auto;
+        padding: 55px 8%;
+    }
+
+    .login-illustration {
+        height: 220px;
+        max-width: 500px;
+        margin: 0 auto 30px;
+        width: 100%;
+    }
+
+    .login-shape {
+        height: 170px;
+        border-radius: 20px;
+    }
+
+    .login-left h1 {
+        font-size: 30px;
+        max-width: 500px;
+    }
+
+    .login-left p {
+        font-size: 15px;
+    }
+
+    .login-right {
+        min-height: auto;
+        padding: 65px 8% 80px;
+    }
+
+    .login-form-container {
+        max-width: 550px;
+    }
+
+        .login-form-container h2 {
+            font-size: 34px;
+        }
+}
+
+
+@media (max-width: 480px) {
+
+    .login-left {
+        padding: 40px 7%;
+    }
+
+    .login-illustration {
+        height: 175px;
+    }
+
+    .login-shape {
+        height: 135px;
+        border-radius: 16px;
+    }
+
+    .login-left h1 {
+        font-size: 25px;
+    }
+
+    .login-right {
+        padding: 45px 7% 65px;
+    }
+
+    .login-form-container h2 {
+        font-size: 30px;
+    }
+
+    .login-subtitle {
+        font-size: 15px;
+    }
+
+    .login-form-group {
+        margin-bottom: 30px;
+    }
+
+        .login-form-group input {
+            height: 48px;
+            font-size: 14px;
+        }
+
+    .login-submit {
+        min-height: 58px;
+        font-size: 17px;
+    }
+
+    .login-remember label,
+    .login-register,
+    .forgot-password {
+        font-size: 14px;
+    }
+}

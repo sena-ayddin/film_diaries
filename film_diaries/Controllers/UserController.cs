@@ -36,6 +36,16 @@ namespace film_diaries.Controllers
             return View();
         }
 
+        // GET: User/Subscription (Subscription Page)
+        public ActionResult Subscription()
+        {
+            // Aylık Abonelik Ücreti
+            var sampleSub = db.Subscriptions.FirstOrDefault();
+            ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
+
+            return View();
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
