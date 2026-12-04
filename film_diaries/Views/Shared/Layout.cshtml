@@ -37,9 +37,32 @@
             <div class="profile">
                 <span class="profile-icon material-symbols-outlined">account_circle</span>
                 <!-- Açılır Menü (Popup) -->
-                <div class="profile-popup" id="profilePopup">
+                @{
+                    string currentRole = (Session["Role"] as string ?? "").Trim();
+                    bool isLoggedIn = User.Identity.IsAuthenticated || Session["UserID"] != null;
+                    bool isAdmin = isLoggedIn && (string.Equals(currentRole, "Admin", StringComparison.OrdinalIgnoreCase) || User.IsInRole("Admin"));
+                }
+                <div class="profile-popup @(isAdmin ? "profile-popup--admin" : "")" id="profilePopup">
 
-                    @if (User.Identity.IsAuthenticated || Session["UserID"] != null)
+                    @if (isAdmin)
+                    {
+                        <div class="popup-header">
+                            <a class="popup-title" href="@Url.Action("Index", "AdminDashboard")">Admin Profile</a>
+                            <span class="header-icon material-symbols-outlined">account_circle</span>
+                        </div>
+                        <div class="popup-divider"></div>
+                        <ul class="popup-menu">
+                            <li><a href="@Url.Action("MyList", "User")">My List</a></li>
+                            <li><a href="@Url.Action("WatchHistory", "User")">Watch History</a></li>
+                            <li><a href="@Url.Action("Settings", "User")">Settings</a></li>
+                            <li><a href="@Url.Action("Index", "AdminDashboard")">Admin Dashboard</a></li>
+                            <li><a href="@Url.Action("Index", "AdminUser")">User Management</a></li>
+                            <li><a href="@Url.Action("Index", "AdminContent")">Content Management</a></li>
+                            <li><a href="@Url.Action("Index", "AdminNotification")">Notification Management</a></li>
+                            <li><a href="@Url.Action("Logout", "Account")">Sign Out</a></li>
+                        </ul>
+                    }
+                    else if (isLoggedIn)
                     {
                         <div class="popup-header">
                             <a class="popup-title" href="@Url.Action("MyProfile", "User")">My Profile</a>
@@ -60,7 +83,6 @@
                             <li><a href="@Url.Action("Register", "Account")">Sign up</a></li>
                         </ul>
                     }
-
                 </div>
             </div>
         </div>
@@ -74,43 +96,81 @@
 
     <script src="~/Scripts/jquery-1.8.0.min.js"></script>
     <script>
-        $(document).ready(function () {
-            $("#searchInput").on("keyup", function () {
-                var searchText = $(this).val().trim();
-                var resultsBox = $("#liveSearchResults");
+        document.addEventListener("DOMContentLoaded", function () {
+            var searchInput = document.getElementById("searchInput");
+            var resultsBox = document.getElementById("liveSearchResults");
+            var liveSearchUrl = '@Url.Action("LiveSearch", "Home")';
+            var detailsBaseUrl = '@Url.Action("Details", "Home")';
+
+            if (!searchInput || !resultsBox) return;
+
+            searchInput.addEventListener("keyup", function () {
+                var searchText = searchInput.value.trim();
 
                 if (searchText.length < 2) {
-                    resultsBox.hide().empty();
+                    resultsBox.style.display = "none";
+                    resultsBox.innerHTML = "";
                     return;
                 }
 
-                $.ajax({
-                    url: '@Url.Action("LiveSearch", "Home")',
-                    type: 'GET',
-                    data: { query: searchText },
-                    success: function (data) {
-                        resultsBox.empty();
-                        if (data.length === 0) {
-                            resultsBox.append('<div class="live-search-empty">No results found</div>');
-                        } else {
-                            $.each(data, function (i, item) {
-                                var posterUrl = item.poster.replace("~/", "/");
-                                var detailsUrl = '@Url.Action("Details", "Home")' + '/' + item.id;
-                                var html = '<a href="' + detailsUrl + '" class="live-search-item">' +
-                                           '<img src="' + posterUrl + '" alt="' + item.title + '" />' +
-                                           '<div><div class="live-search-title">' + item.title + '</div>' +
-                                           '<div class="live-search-meta">' + item.type + ' • ' + item.year + '</div></div></a>';
-                                resultsBox.append(html);
-                            });
+                var sep = liveSearchUrl.indexOf("?") === -1 ? "?" : "&";
+                fetch(liveSearchUrl + sep + "query=" + encodeURIComponent(searchText), {
+                    method: "GET",
+                    credentials: "same-origin"
+                })
+                .then(function (response) {
+                    return response.json();
+                })
+                .then(function (data) {
+                    resultsBox.innerHTML = "";
+                    if (!data || data.length === 0) {
+                        var emptyDiv = document.createElement("div");
+                        emptyDiv.className = "live-search-empty";
+                        emptyDiv.textContent = "No results found";
+                        resultsBox.appendChild(emptyDiv);
+                    } else {
+                        for (var i = 0; i < data.length; i++) {
+                            var item = data[i];
+                            var posterUrl = (item.poster || "").replace("~/", "/");
+                            var detailsUrl = detailsBaseUrl + "/" + item.id;
+
+                            var link = document.createElement("a");
+                            link.href = detailsUrl;
+                            link.className = "live-search-item";
+
+                            var img = document.createElement("img");
+                            img.src = posterUrl;
+                            img.alt = item.title || "";
+
+                            var info = document.createElement("div");
+
+                            var titleDiv = document.createElement("div");
+                            titleDiv.className = "live-search-title";
+                            titleDiv.textContent = item.title || "";
+
+                            var metaDiv = document.createElement("div");
+                            metaDiv.className = "live-search-meta";
+                            metaDiv.textContent = (item.type || "") + " • " + (item.year || "");
+
+                            info.appendChild(titleDiv);
+                            info.appendChild(metaDiv);
+                            link.appendChild(img);
+                            link.appendChild(info);
+                            resultsBox.appendChild(link);
                         }
-                        resultsBox.show();
                     }
+                    resultsBox.style.display = "block";
+                })
+                .catch(function () {
+                    resultsBox.style.display = "none";
                 });
             });
 
-            $(document).on("click", function (e) {
-                if (!$(e.target).closest("#searchInput, #liveSearchResults").length) {
-                    $("#liveSearchResults").hide();
+            document.addEventListener("click", function (event) {
+                var target = event.target;
+                if (!(target instanceof Element)) return;
+                if (!target.closest("#searchInput, #liveSearchResults")) {
+                    resultsBox.style.display = "none";
                 }
             });
         });

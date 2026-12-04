@@ -34,7 +34,8 @@
                 <!-- Admin acilir menu (popup) -->
                 <div class="profile-popup" id="profilePopup">
                     <div class="popup-header">
-                        <a class="popup-title" href="@Url.Action("MyProfile", "User")">Admin Profile</a>                        <span class="header-icon material-symbols-outlined">account_circle</span>
+                        <a class="popup-title" href="@Url.Action("MyProfile", "User")">Admin Profile</a>
+                        <span class="header-icon material-symbols-outlined">account_circle</span>
                     </div>
                     <div class="popup-divider"></div>
                     <ul class="popup-menu">
@@ -46,10 +47,10 @@
                         <li><a href="@Url.Action("Index", "AdminContent")">Content Management</a></li>
                         <li><a href="@Url.Action("Index", "AdminNotification")">Notification Management</a></li>
                         <li>
-                            @using (Html.BeginForm("Logout", "Account", FormMethod.Post))
+                            @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "adminLogoutForm" }))
                             {
                                 @Html.AntiForgeryToken()
-                                <a href="#" onclick="this.closest('form').submit(); return false;">Sign Out</a>
+                                <a href="#" id="adminLogoutLink">Sign Out</a>
                             }
                         </li>
                     </ul>
@@ -67,6 +68,18 @@
     </footer>
 
     <script src="~/Scripts/jquery-1.8.0.min.js"></script>
+    <script>
+                document.addEventListener("DOMContentLoaded", function () {
+                    var logoutLink = document.getElementById("adminLogoutLink");
+                    var logoutForm = document.getElementById("adminLogoutForm");
+                    if (logoutLink && logoutForm) {
+                        logoutLink.addEventListener("click", function (event) {
+                            event.preventDefault();
+                            logoutForm.submit();
+                        });
+                    }
+                });
+    </script>
     <script src="~/Scripts/index.js"></script>
     @RenderSection("Scripts", required: false)
 </body>

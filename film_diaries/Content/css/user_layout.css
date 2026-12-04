@@ -138,6 +138,11 @@ nav .profile:hover {
     cursor: default;
 }
 
+    .profile-popup.profile-popup--admin {
+        width: 290px;
+        min-width: 290px;
+    }
+
     .profile-popup.active {
         display: block;
     }

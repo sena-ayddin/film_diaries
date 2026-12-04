@@ -61,6 +61,7 @@ namespace film_diaries.Controllers
                 string role = user.Role == "Admin" ? "Admin" : "User";
                 SignIn(user.UserName, role, user.UserID, model.RememberMe);
                 Session["UserID"] = user.UserID;
+                Session["Role"] = role;
 
                 if (Url.IsLocalUrl(returnUrl))
                     return Redirect(returnUrl);
@@ -116,6 +117,7 @@ namespace film_diaries.Controllers
 
             SignIn(user.UserName, "User", user.UserID, false);
             Session["UserID"] = user.UserID;
+            Session["Role"] = "User";
 
             return RedirectToAction("Index", "Home");
         }
