@@ -26,8 +26,15 @@ namespace film_diaries.ViewModels
         public decimal Price { get; set; }
     }
 
+    public class SavedCard
+    {
+        public string Bank { get; set; }
+        public string Last4 { get; set; }
+    }
+
     public class SubscriptionPageViewModel
     {
+        public List<SavedCard> Cards { get; set; }
         public Subscription Active { get; set; }
         public List<Content> Posters { get; set; }
         public List<PurchaseRow> Purchases { get; set; }

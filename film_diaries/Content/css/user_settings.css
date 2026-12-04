@@ -340,6 +340,141 @@
     color: #f0a49b;
 }
 
+/* tercihler */
+.st-pref {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 28px 4px;
+}
+
+.st-pref-title {
+    font-size: 15px;
+    color: #f2eee8;
+}
+
+.st-pref-desc {
+    margin-top: 4px;
+    font-size: 13px;
+    color: #aaa7a1;
+}
+
+.st-select,
+.st-addcard select {
+    height: 38px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 10px;
+    outline: none;
+    background-color: #8b8f86;
+    color: #1a1a1a;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+/* kayitli kartlar ve yeni kart formu */
+.st-cards {
+    max-width: 490px;
+}
+
+.st-bank {
+    overflow: hidden;
+    border-radius: 13px;
+    margin-bottom: 8px;
+}
+
+.st-bank-name {
+    background-color: #52243c;
+    padding: 9px 14px;
+    font-size: 15px;
+    color: #f2eee8;
+}
+
+.st-bank-number {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: #812154;
+    padding: 8px 14px;
+    font-size: 15px;
+    color: #f2eee8;
+}
+
+.st-bank-remove {
+    border: none;
+    background: none;
+    color: #f0c9dc;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    .st-bank-remove:hover {
+        color: #fff;
+    }
+
+.st-addcard {
+    max-width: 490px;
+    margin-top: 14px;
+    border-radius: 13px;
+    overflow: hidden;
+    background-color: #52243c;
+}
+
+.st-addcard-title {
+    padding: 9px 14px;
+    font-size: 15px;
+    color: #f2eee8;
+}
+
+.st-addcard input,
+.st-addcard select {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0;
+    outline: none;
+    background-color: #812154;
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 10px 14px;
+    height: auto;
+    margin: 0;
+}
+
+    .st-addcard input::placeholder {
+        color: #f0c9dc;
+        opacity: 1;
+    }
+
+    .st-addcard input:focus,
+    .st-addcard select:focus {
+        background-color: #9a2a66;
+    }
+
+.st-addcard-row {
+    display: flex;
+    border-top: 1px solid #52243c;
+    border-bottom: 1px solid #52243c;
+}
+
+    .st-addcard-row > * {
+        flex: 1;
+        min-width: 0;
+    }
+
+.st-addcard input + input,
+.st-addcard > input {
+    border-top: 1px solid #52243c;
+}
+
+.st-actions-flush {
+    padding: 14px 0 0;
+}
+
 @media (max-width: 800px) {
     .st-page {
         grid-template-columns: 1fr;

@@ -106,9 +106,28 @@ namespace film_diaries.Controllers
         // ---------- Settings (Profile) ----------
         public ActionResult Settings()
         {
-            var user = db.Users.Find(AuthHelper.CurrentUserId(User));
+            long uid = AuthHelper.CurrentUserId(User);
+            var user = db.Users.Find(uid);
             if (user == null) return RedirectToAction("Login", "Account");
+
+            var langCookie = Request.Cookies["fd_lang_" + uid];
+            ViewBag.Language = langCookie != null && !string.IsNullOrEmpty(langCookie.Value) ? langCookie.Value : "English";
             return View(user);
+        }
+
+        // Dil tercihi (cerezde tutulur, veritabanina yazilmaz)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult SavePreferences(string language)
+        {
+            long uid = AuthHelper.CurrentUserId(User);
+            if (language != "English" && language != "Turkish") language = "English";
+
+            var cookie = new HttpCookie("fd_lang_" + uid, language) { Expires = DateTime.Now.AddDays(365), HttpOnly = true };
+            Response.Cookies.Set(cookie);
+
+            TempData["Message"] = "Your language preference has been saved.";
+            return RedirectToAction("Settings");
         }
 
         // ---------- Security ----------
@@ -213,6 +232,7 @@ namespace film_diaries.Controllers
 
             return View(new SubscriptionPageViewModel
             {
+                Cards = ReadCards(uid),
                 Active = active,
                 Posters = posters,
                 Purchases = rows,
@@ -233,6 +253,80 @@ namespace film_diaries.Controllers
             }
             db.SaveChanges();
             TempData["Message"] = "Your subscription has been cancelled.";
+            return RedirectToAction("Subscription");
+        }
+
+        // ---------- Kayitli kartlar (sadece banka adi + son 4 hane, cerezde) ----------
+        private List<SavedCard> ReadCards(long uid)
+        {
+            var list = new List<SavedCard>();
+            var cookie = Request.Cookies["fd_cards_" + uid];
+            if (cookie == null || string.IsNullOrEmpty(cookie.Value)) return list;
+
+            foreach (var part in HttpUtility.UrlDecode(cookie.Value).Split(';'))
+            {
+                var bits = part.Split('|');
+                if (bits.Length == 2 && bits[1].Length == 4)
+                    list.Add(new SavedCard { Bank = bits[0], Last4 = bits[1] });
+            }
+            return list;
+        }
+
+        private void WriteCards(long uid, List<SavedCard> cards)
+        {
+            string raw = string.Join(";", cards.Select(c => c.Bank + "|" + c.Last4));
+            var cookie = new HttpCookie("fd_cards_" + uid, HttpUtility.UrlEncode(raw))
+            {
+                Expires = DateTime.Now.AddDays(30),
+                HttpOnly = true
+            };
+            Response.Cookies.Set(cookie);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddCard(string bank, string cardNumber, string month, string year, string cvv, string phone)
+        {
+            long uid = AuthHelper.CurrentUserId(User);
+
+            bank = (bank ?? "").Replace("|", " ").Replace(";", " ").Trim();
+            string digits = new string((cardNumber ?? "").Where(char.IsDigit).ToArray());
+            string cvvDigits = new string((cvv ?? "").Where(char.IsDigit).ToArray());
+
+            var cards = ReadCards(uid);
+
+            if (bank.Length == 0 || bank.Length > 40)
+                TempData["Error"] = "Please enter the bank name.";
+            else if (digits.Length != 16)
+                TempData["Error"] = "Card number must have 16 digits.";
+            else if (string.IsNullOrEmpty(month) || string.IsNullOrEmpty(year))
+                TempData["Error"] = "Please choose the expiration date.";
+            else if (cvvDigits.Length != 3)
+                TempData["Error"] = "CVV must have 3 digits.";
+            else if (cards.Count >= 3)
+                TempData["Error"] = "You can save up to 3 cards. Remove one first.";
+            else
+            {
+                // Sadece son 4 hane saklanir; kart numarasinin tamami, CVV ve telefon kaydedilmez.
+                cards.Add(new SavedCard { Bank = bank, Last4 = digits.Substring(12, 4) });
+                WriteCards(uid, cards);
+                TempData["Message"] = "Card added.";
+            }
+            return RedirectToAction("Subscription");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult RemoveCard(int index)
+        {
+            long uid = AuthHelper.CurrentUserId(User);
+            var cards = ReadCards(uid);
+            if (index >= 0 && index < cards.Count)
+            {
+                cards.RemoveAt(index);
+                WriteCards(uid, cards);
+                TempData["Message"] = "Card removed.";
+            }
             return RedirectToAction("Subscription");
         }
 
