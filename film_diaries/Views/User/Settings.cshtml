@@ -35,6 +35,27 @@
             }
         </section>
 
+        <p class="st-caption st-gap">Preferences</p>
+        <section class="st-card">
+            <div class="st-bar"></div>
+            @using (Html.BeginForm("SavePreferences", "User", FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                @{ string lang = ViewBag.Language as string ?? "English"; }
+                <div class="st-pref">
+                    <div>
+                        <div class="st-pref-title">Languages</div>
+                        <div class="st-pref-desc">Set language for display and audio</div>
+                    </div>
+                    <select name="language" class="st-select">
+                        <option value="English" @(lang == "English" ? "selected" : "")>English</option>
+                        <option value="Turkish" @(lang == "Turkish" ? "selected" : "")>Turkish</option>
+                    </select>
+                </div>
+                <div class="st-actions"><button type="submit" class="st-btn">Save Changes</button></div>
+            }
+        </section>
+
         <p class="st-caption st-gap">Quick Links</p>
         <section class="st-card">
             <div class="st-bar"></div>

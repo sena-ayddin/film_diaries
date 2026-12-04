@@ -68,11 +68,63 @@
         <section class="st-card">
             <div class="st-bar"></div>
             <div class="st-pay">
-                <p class="st-muted">Payments on FilmDiaries are simulated. No card details are collected or stored.</p>
+                <p class="st-muted">Payments on FilmDiaries are simulated. Only the bank name and last 4 digits of a card are kept in your browser; the full number, CVV and phone are never stored.</p>
                 @if (Model.Active != null && Model.Active.EndAt.HasValue)
                 {
                     <p>Next payment: <strong>@Model.Active.EndAt.Value.ToString("dd MMM yyyy")</strong> · @Model.Active.MonthlyFee.ToString("0.00") ₺</p>
                 }
+                <div class="st-divider"></div>
+                <h3 class="st-subhead">Saved cards</h3>
+                @if (Model.Cards.Count == 0)
+                {
+                    <p class="st-muted">No card saved yet.</p>
+                }
+                <div class="st-cards">
+                    @for (int i = 0; i < Model.Cards.Count; i++)
+                    {
+                        <div class="st-bank">
+                            <div class="st-bank-name">@Model.Cards[i].Bank</div>
+                            <div class="st-bank-number">
+                                <span>**** **** **** @Model.Cards[i].Last4</span>
+                                @using (Html.BeginForm("RemoveCard", "User", new { index = i }, FormMethod.Post))
+                                {
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="st-bank-remove" title="Remove card" aria-label="Remove card">&times;</button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @using (Html.BeginForm("AddCard", "User", FormMethod.Post, new { autocomplete = "off" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="st-addcard">
+                        <div class="st-addcard-title">Add New Card</div>
+                        <input type="text" name="bank" placeholder="Bank name" maxlength="40" required />
+                        <input type="text" name="cardNumber" placeholder="Card number" maxlength="19" inputmode="numeric" required />
+                        <div class="st-addcard-row">
+                            <select name="month" required>
+                                <option value="">Month</option>
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m">@m.ToString("00")</option>
+}
+                            </select>
+                            <select name="year" required>
+                                <option value="">Year</option>
+                                @for (int y = DateTime.Now.Year; y <= DateTime.Now.Year + 10; y++)
+                                {
+                                    <option value="@y">@y</option>
+}
+                            </select>
+                            <input type="password" name="cvv" placeholder="CVV" maxlength="3" inputmode="numeric" required />
+                        </div>
+                        <input type="text" name="phone" placeholder="Phone number" maxlength="20" />
+                    </div>
+                    <div class="st-actions st-actions-flush"><button type="submit" class="st-btn">Save Changes</button></div>
+                }
+
                 <div class="st-divider"></div>
                 <h3 class="st-subhead">Your purchases</h3>
                 @if (Model.Purchases.Count == 0)
