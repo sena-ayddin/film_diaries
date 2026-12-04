@@ -41,54 +41,61 @@ namespace film_diaries.Controllers
             var sampleSub = db.Subscriptions.FirstOrDefault();
             ViewBag.MonthlyPrice = sampleSub != null ? sampleSub.MonthlyFee : 99.90m;
 
-            // "We are still right where you left us..." (İzlemeye Devam Et)
-            List<Content> continueWatching = new List<Content>();
-            long? currentUserId = Session["UserID"] != null ? (long?)Convert.ToInt64(Session["UserID"]) : null;
+            // Kullanıcı giriş yapmış mı kontrolü
+            bool isLoggedIn = User.Identity.IsAuthenticated || Session["UserID"] != null;
+            ViewBag.IsLoggedIn = isLoggedIn;
 
-            if (currentUserId != null)
+            if (isLoggedIn)  
             {
-                var history = db.WatchHistories.FirstOrDefault(wh => wh.UserID == currentUserId);
-                if (history != null)
+                // "We are still right where you left us..." (İzlemeye Devam Et)
+                List<Content> continueWatching = new List<Content>();
+                long? currentUserId = Session["UserID"] != null ? (long?)Convert.ToInt64(Session["UserID"]) : null;
+
+                if (currentUserId != null)
                 {
-                    var continueIds = db.WatchHistoryItems
-                                        .Where(whi => whi.WatchHistoryID == history.WatchHistoryID && !whi.Completed)
-                                        .OrderByDescending(whi => whi.LastWatchedAt)
-                                        .Select(whi => whi.ContentID)
-                                        .ToList();
-                    continueWatching = allContents.Where(c => continueIds.Contains(c.ContentID)).ToList();
+                    var history = db.WatchHistories.FirstOrDefault(wh => wh.UserID == currentUserId);
+                    if (history != null)
+                    {
+                        var continueIds = db.WatchHistoryItems
+                                            .Where(whi => whi.WatchHistoryID == history.WatchHistoryID && !whi.Completed)
+                                            .OrderByDescending(whi => whi.LastWatchedAt)
+                                            .Select(whi => whi.ContentID)
+                                            .ToList();
+                        continueWatching = allContents.Where(c => continueIds.Contains(c.ContentID)).ToList();
+                    }
                 }
-            }
-            ViewBag.ContinueWatching = continueWatching.Any() ? continueWatching : allContents.Take(3).ToList();
 
-            // "Just for you" (Sizin İçin)
-            ViewBag.JustForYou = allContents.Take(9).ToList();
+                // "Just for you" (Sizin İçin)
+                ViewBag.ContinueWatching = continueWatching;
+                ViewBag.JustForYou = allContents.Take(9).ToList();
 
-            // "Since you liked [X]..." (Benzer İçerikler)
-            var referenceContent = allContents.Skip(1).FirstOrDefault() ?? allContents.FirstOrDefault();
-            ViewBag.ReferenceContent = referenceContent;
+                // "Since you liked [X]..." (Benzer İçerikler)
+                var referenceContent = allContents.Skip(1).FirstOrDefault() ?? allContents.FirstOrDefault();
+                ViewBag.ReferenceContent = referenceContent;
 
-            if (referenceContent != null)
-            {
-                var refGenreIds = db.ContentGenres
-                                    .Where(cg => cg.ContentID == referenceContent.ContentID)
-                                    .Select(cg => cg.GenreID)
-                                    .ToList();
+                if (referenceContent != null)
+                {
+                    var refGenreIds = db.ContentGenres
+                                        .Where(cg => cg.ContentID == referenceContent.ContentID)
+                                        .Select(cg => cg.GenreID)
+                                        .ToList();
 
-                var similarContentIds = db.ContentGenres
-                                          .Where(cg => refGenreIds.Contains(cg.GenreID) && cg.ContentID != referenceContent.ContentID)
-                                          .Select(cg => cg.ContentID)
-                                          .Distinct()
-                                          .ToList();
+                    var similarContentIds = db.ContentGenres
+                                              .Where(cg => refGenreIds.Contains(cg.GenreID) && cg.ContentID != referenceContent.ContentID)
+                                              .Select(cg => cg.ContentID)
+                                              .Distinct()
+                                              .ToList();
 
-                var similarContents = allContents.Where(c => similarContentIds.Contains(c.ContentID)).ToList();
-                ViewBag.SimilarContents = similarContents.Any() ? similarContents : allContents.Take(8).ToList();
+                    ViewBag.SimilarContents = allContents.Where(c => similarContentIds.Contains(c.ContentID)).Take(8).ToList();
+                }
             }
             else
             {
-                ViewBag.SimilarContents = new List<Content>();
+                // Giriş yapmamış ziyaretçiler için genel vitrin listesi
+                ViewBag.NewReleases = allContents.Take(9).ToList();
             }
 
-            // "Top Rated" (En Çok Tercih Edilen / Popüler 3 İçerik)
+            // "Top Rated" (Herkes için görünür)
             var topPurchasedIds = db.Purchases
                                     .GroupBy(p => p.ContentID)
                                     .OrderByDescending(g => g.Count())
@@ -98,6 +105,7 @@ namespace film_diaries.Controllers
 
             var topRated = allContents.Where(c => topPurchasedIds.Contains(c.ContentID)).ToList();
             ViewBag.TopRated = topRated.Any() ? topRated : allContents.Take(3).ToList();
+
             ViewBag.Genres = db.Genres.OrderBy(g => g.GenreName).ToList();
             ViewBag.ContentGenres = db.ContentGenres.ToList();
             return View(allContents);
