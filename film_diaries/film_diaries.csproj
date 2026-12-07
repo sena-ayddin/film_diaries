@@ -94,7 +94,6 @@
   <ItemGroup>
     <Content Include="Content\css\admin_content.css" />
     <Content Include="Content\css\admin_dashboard.css" />
-    <Content Include="Content\css\admin_genre.css" />
     <Content Include="Content\css\admin_layout.css" />
     <Content Include="Content\css\admin_manage.css" />
     <Content Include="Content\css\admin_notification.css" />
@@ -109,13 +108,9 @@
     <Content Include="Content\css\user_home.css" />
     <Content Include="Content\css\user_layout.css" />
     <Content Include="Content\css\user_login.css" />
-    <Content Include="Content\css\user_movies.css" />
     <Content Include="Content\css\user_profile.css" />
     <Content Include="Content\css\user_register.css" />
-    <Content Include="Content\css\user_search_results.css" />
-    <Content Include="Content\css\user_series.css" />
     <Content Include="Content\css\user_settings.css" />
-    <Content Include="Content\css\user_video_player.css" />
     <Content Include="Content\css\user_watchlist.css" />
     <Content Include="Content\css\user_watch_history.css" />
     <Content Include="Content\images\background\bg1.png" />

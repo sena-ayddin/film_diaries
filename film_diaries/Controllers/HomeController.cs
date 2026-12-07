@@ -190,8 +190,7 @@ namespace film_diaries.Controllers
                 if (content.ContentType != "Series" && db.Purchases.Any(p => p.UserID == uid && p.ContentID == id))
                     hasAccess = true;
 
-                if ((content.ContentAccessType == "Subscription" || content.ContentType == "Series") &&
-                    db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now))
+                if (db.Subscriptions.Any(s => s.UserID == uid && s.Status == "Active" && s.EndAt > DateTime.Now))
                     hasAccess = true;
 
                 var watchHistory = db.WatchHistories.FirstOrDefault(wh => wh.UserID == uid);
